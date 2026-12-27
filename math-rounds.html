@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Rounds</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --ink:#2b2540;
+    --muted:#7a7390;
+    --card:#ffffff;
+    --bg:#f7f3ec;
+    --accent:#e8632b;
+    --accent-ink:#fff;
+    --good:#1f9d55;
+    --good-bg:#e7f6ee;
+    --warn:#b45309;
+    --warn-bg:#fdf1e3;
+    --line:#e7e0d4;
+    --gold:#f0a81f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    min-height:100vh;
+    padding:28px 16px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .brand .fox{font-size:40px;line-height:1}
+  .brand h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .brand .tag{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px;
+    margin-top:18px;
+    box-shadow:0 10px 30px rgba(60,45,20,.07);
+  }
+  .levels{display:grid;gap:12px;margin-top:8px}
+  .level-btn{
+    display:flex;align-items:center;gap:14px;
+    width:100%;text-align:left;
+    background:#fdfaf5;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    cursor:pointer;
+    font:inherit;color:inherit;
+    transition:transform .06s ease, border-color .12s ease;
+  }
+  .level-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .level-btn .num{
+    width:38px;height:38px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;color:#fff;background:var(--accent);
+  }
+  .level-btn .info{flex:1}
+  .level-btn .name{font-weight:600;font-size:16px}
+  .level-btn .desc{color:var(--muted);font-size:13px;margin-top:2px}
+  .level-btn .best{text-align:right;font-size:13px;color:var(--muted);flex:none}
+  .level-btn .best b{color:var(--ink);font-size:15px}
+  .stats{display:flex;gap:18px;margin-top:14px;color:var(--muted);font-size:13px}
+  .stats b{color:var(--ink)}
+  /* play screen */
+  .progress{display:flex;gap:6px;margin:4px 0 18px}
+  .dot{flex:1;height:6px;border-radius:3px;background:#eee7db}
+  .dot.on{background:var(--accent)}
+  .dot.ok{background:var(--good)}
+  .dot.miss{background:#e5b9b0}
+  .coachline{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .qtext{
+    font-size:44px;font-weight:700;text-align:center;
+    margin:10px 0 22px;letter-spacing:.01em;
+  }
+  .answer-row{display:flex;gap:10px}
+  .answer-row input{
+    flex:1;font-size:26px;padding:12px 16px;
+    border:2px solid var(--line);border-radius:12px;
+    font-family:inherit;color:inherit;text-align:center;
+    background:#fff;
+  }
+  .answer-row input:focus{outline:none;border-color:var(--accent)}
+  .btn{
+    font:inherit;font-weight:600;font-size:16px;
+    border:none;border-radius:12px;padding:12px 20px;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:#f1ece2;color:var(--ink)}
+  .btn.wide{width:100%;margin-top:14px}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row .btn{flex:1}
+  .hintbox{
+    margin-top:16px;padding:14px 16px;border-radius:12px;
+    background:var(--warn-bg);color:var(--warn);font-size:15px;
+    border:1px solid #f3ddb8;
+  }
+  .hintbox b{display:block;margin-bottom:2px}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:15px}
+  .feedback.good{background:var(--good-bg);color:var(--good)}
+  .feedback.bad{background:#fceae5;color:#b3432b}
+  .feedback .why{margin-top:4px;font-size:14px;opacity:.85}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:18px}
+  .meta .streak b{color:var(--accent)}
+  /* done screen */
+  .done{text-align:center}
+  .stars{font-size:52px;letter-spacing:6px;margin:6px 0 10px}
+  .done h2{font-size:26px;margin:0 0 4px}
+  .done .score{font-size:44px;font-weight:800;margin:10px 0 2px}
+  .done .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .newbest{display:inline-block;background:var(--good-bg);color:var(--good);
+    font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .quit{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;
+    cursor:pointer;margin-top:16px;text-decoration:underline}
+  @media (max-width:480px){ .qtext{font-size:34px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="fox">🦊</div>
+    <div>
+      <h1>Math Rounds</h1>
+      <p class="tag">Coach Pip here. Ten questions a round, hints are always free, and second tries are brave.</p>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+var ri = function(a,b){ return Math.floor(Math.random()*(b-a+1))+a; };
+var pick = function(arr){ return arr[ri(0,arr.length-1)]; };
+var gcd = function(a,b){ while(b){ var t=a%b; a=b; b=t; } return a; };
+var shuffle = function(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+};
+
+var store = (function(){
+  var KEY = "math-rounds-v1";
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; }
+  }
+  function save(d){
+    try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
+  }
+  return { load: load, save: save };
+})();
+
+var data = store.load();
+data.best = data.best || {};
+data.answered = data.answered || 0;
+data.correct = data.correct || 0;
+data.bestStreak = data.bestStreak || 0;
+function persist(){ store.save(data); }
+
+/* ---------- answer parsing ---------- */
+function parseVal(raw){
+  var s = String(raw||"").trim().toLowerCase().replace(/\s+/g,"").replace(/−/g,"-");
+  if(s === "") return null;
+  if(/^-?\d+(\.\d+)?$/.test(s)) return { num: parseFloat(s), frac: null };
+  var m = s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){
+    var n = parseInt(m[1],10), d = parseInt(m[2],10);
+    if(d === 0) return null;
+    return { num: n/d, frac: [Math.abs(n), Math.abs(d)], neg: n<0 };
+  }
+  return null;
+}
+function eq(a,b){ return Math.abs(a-b) < 0.001; }
+
+/* ---------- question generators ---------- */
+function reduceFrac(n,d){ var g = gcd(n,d); return [n/g, d/g]; }
+
+function numCheck(ans, altAccept){
+  return function(raw){
+    var v = parseVal(raw);
+    if(!v) return { status:"wrong", msg:"Hmm — I need a number, like 12 or 3/4." };
+    if(eq(v.num, ans)) return { status:"correct" };
+    if(altAccept){
+      for(var i=0;i<altAccept.length;i++){
+        if(eq(v.num, altAccept[i])) return { status:"correct" };
+      }
+    }
+    return { status:"wrong", msg:"Not quite." };
+  };
+}
+
+/* Level 1 — add & subtract */
+function qAddSmall(){
+  var a = ri(2,15), b = ri(2, 18-a);
+  return {
+    text: a+" + "+b, answerText: String(a+b),
+    check: numCheck(a+b),
+    hint: "Start from "+a+" and count up "+b+" more. You can do it in hops: +"+Math.min(b,10)+", then the rest.",
+    explain: a+" + "+b+" = "+(a+b)
+  };
+}
+function qAddBig(){
+  var a = ri(11,55), b = ri(11, 99-a);
+  return {
+    text: a+" + "+b, answerText: String(a+b),
+    check: numCheck(a+b),
+    hint: "Add the ones first, then the tens. If the ones go past 9, carry one ten over.",
+    explain: a+" + "+b+" = "+(a+b)
+  };
+}
+function qSub(){
+  var a = ri(11,99), b = ri(2, a-1);
+  return {
+    text: a+" − "+b, answerText: String(a-b),
+    check: numCheck(a-b),
+    hint: "Count up from "+b+" to "+a+": hop to the next ten first, then the rest.",
+    explain: a+" − "+b+" = "+(a-b)+((Math.ceil(b/10)*10 > b && Math.ceil(b/10)*10 < a) ? "  (count up: "+b+" → "+(Math.ceil(b/10)*10)+" → "+a+")" : "  (count up from "+b+" to "+a+")")
+  };
+}
+/* Level 2 — multiply & divide */
+function qMult(){
+  var a = ri(2,12), b = ri(3,12);
+  var hint;
+  if(b >= 3){
+    hint = "Do you know "+a+" × "+(b-1)+"? That's "+(a*(b-1))+". Then add one more group of "+a+".";
+  }else{
+    hint = "Do you know "+(a-1)+" × "+b+"? That's "+((a-1)*b)+". Then add one more group of "+b+".";
+  }
+  return {
+    text: a+" × "+b, answerText: String(a*b),
+    check: numCheck(a*b),
+    hint: hint,
+    explain: a+" × "+b+" = "+(a*b)
+  };
+}
+function qDiv(){
+  var a = ri(2,12), b = ri(2,12);
+  return {
+    text: (a*b)+" ÷ "+a, answerText: String(b),
+    check: numCheck(b),
+    hint: "Flip it around: what times "+a+" makes "+(a*b)+"?",
+    explain: (a*b)+" ÷ "+a+" = "+b+", because "+a+" × "+b+" = "+(a*b)
+  };
+}
+function qBigAdd(){
+  var a = ri(25,499), b = ri(25, 999-a);
+  return {
+    text: a+" + "+b, answerText: String(a+b),
+    check: numCheck(a+b),
+    hint: "Line them up by place value: ones with ones, tens with tens, hundreds with hundreds.",
+    explain: a+" + "+b+" = "+(a+b)
+  };
+}
+function qBigSub(){
+  var a = ri(60,999), b = ri(10, a-10);
+  return {
+    text: a+" − "+b, answerText: String(a-b),
+    check: numCheck(a-b),
+    hint: "Count up from "+b+" to "+a+". Hop to the next hundred if it helps.",
+    explain: a+" − "+b+" = "+(a-b)
+  };
+}
+/* Level 3 — fractions, decimals, negatives */
+function qFracAdd(){
+  var c = ri(2,9), a = ri(1,c-1), b = ri(1, c-a);
+  var n = a+b, r = reduceFrac(n,c);
+  var ansText = (r[0]===r[1]) ? "1" : (r[1]===1 ? String(r[0]) : r[0]+"/"+r[1]);
+  return {
+    text: a+"/"+c+" + "+b+"/"+c, answerText: ansText,
+    check: numCheck(n/c),
+    hint: "Same bottom number: just add the tops. The bottom stays "+c+". Then see if it simplifies!",
+    explain: a+"/"+c+" + "+b+"/"+c+" = "+n+"/"+c+" = "+ansText
+  };
+}
+function qSimplify(){
+  var n0, d0, guard = 0;
+  do{
+    n0 = ri(2,23); d0 = ri(n0+1,24); guard++;
+  }while(gcd(n0,d0) === 1 && guard < 200);
+  var r = reduceFrac(n0,d0);
+  var ansText = (r[1]===1) ? String(r[0]) : r[0]+"/"+r[1];
+  return {
+    text: "Simplify  "+n0+"/"+d0, answerText: ansText,
+    check: function(raw){
+      var v = parseVal(raw);
+      if(!v) return { status:"wrong", msg:"I need a fraction, like 3/4 — or a decimal." };
+      if(v.frac && gcd(v.frac[0], v.frac[1]) !== 1 && eq(v.num, n0/d0)){
+        return { status:"almost", msg:"Right value! But can you make the numbers smaller?" };
+      }
+      if(eq(v.num, n0/d0)) return { status:"correct" };
+      return { status:"wrong", msg:"Not quite — check that it equals the same amount." };
+    },
+    hint: "Find a number that divides BOTH "+n0+" and "+d0+". Try 2, 3, 4... divide top and bottom by it.",
+    explain: "Both divide by "+gcd(n0,d0)+": "+n0+"/"+d0+" = "+ansText
+  };
+}
+function qDecimal(){
+  var a = ri(10,99)/10, b = ri(10, 99-10*a < 9 ? 99 : 99)/10;
+  b = ri(10,99)/10; /* keep sums < 20, one decimal place */
+  var ans = Math.round((a+b)*10)/10;
+  return {
+    text: a.toFixed(1)+" + "+b.toFixed(1), answerText: ans.toFixed(1),
+    check: numCheck(ans),
+    hint: "Line up the decimal points, then add like normal. Keep one digit after the point.",
+    explain: a.toFixed(1)+" + "+b.toFixed(1)+" = "+ans.toFixed(1)
+  };
+}
+function qNegative(){
+  var a = ri(2,15), b = ri(a+1, a+20);
+  return {
+    text: a+" − "+b, answerText: String(a-b),
+    check: numCheck(a-b),
+    hint: b+" is bigger than "+a+", so the answer is negative. How far past "+a+" does "+b+" go?",
+    explain: a+" − "+b+" = "+(a-b)+" (that's "+(b-a)+" below zero)"
+  };
+}
+/* Level 4 — pre-algebra */
+function qSolveOne(){
+  var a = ri(2,20), x = ri(2,20);
+  return {
+    text: "x + "+a+" = "+(x+a), answerText: String(x),
+    check: numCheck(x),
+    hint: "What plus "+a+" gives "+(x+a)+"? You can also take "+a+" off both sides.",
+    explain: "x = "+(x+a)+" − "+a+" = "+x
+  };
+}
+function qSolveTwo(){
+  var a = ri(2,9), x = ri(2,12), b = ri(1,15);
+  return {
+    text: a+"x + "+b+" = "+(a*x+b), answerText: String(x),
+    check: numCheck(x),
+    hint: "Two steps: first take "+b+" off both sides, then divide both sides by "+a+".",
+    explain: a+"x = "+(a*x)+" , so x = "+(a*x)+" ÷ "+a+" = "+x
+  };
+}
+function qOrderOps(){
+  var a = ri(1,20), b = ri(2,12), c = ri(2,12);
+  return {
+    text: a+" + "+b+" × "+c, answerText: String(a+b*c),
+    check: numCheck(a+b*c),
+    hint: "Order of operations: multiply "+b+" × "+c+" FIRST, then add "+a+".",
+    explain: b+" × "+c+" = "+(b*c)+", then "+a+" + "+(b*c)+" = "+(a+b*c)
+  };
+}
+function qPercent(){
+  var p = ri(1,9)*10, n = ri(2,20)*10;
+  return {
+    text: p+"% of "+n, answerText: String(p*n/100),
+    check: numCheck(p*n/100),
+    hint: "10% of "+n+" is "+(n/10)+". So "+p+"% is "+(p/10)+" of those.",
+    explain: p+"% of "+n+" = "+(p/10)+" × "+(n/10)+" = "+(p*n/100)
+  };
+}
+
+var LEVELS = [
+  { name:"Add & Subtract", desc:"Grades 1–2 · numbers up to 100", gens:[qAddSmall,qAddSmall,qAddBig,qSub] },
+  { name:"Multiply & Divide", desc:"Grades 3–4 · times tables and bigger numbers", gens:[qMult,qMult,qDiv,qBigAdd,qBigSub] },
+  { name:"Fractions & Negatives", desc:"Grades 5–6 · fractions, decimals, below zero", gens:[qFracAdd,qSimplify,qDecimal,qNegative] },
+  { name:"Pre-Algebra", desc:"Grade 6+ · solve for x, order of operations, percents", gens:[qSolveOne,qSolveTwo,qOrderOps,qPercent] }
+];
+
+/* ---------- game state ---------- */
+var PRAISE = ["Nice work!","You cracked it!","That's the way!","Exactly right!","Beautiful — you got it!","Boom! Correct!"];
+var OOPS = ["Not quite — no worries. Here's a hint 👇","Close! Try again with this hint 👇","Good try. Let's look at it together 👇"];
+
+var S = {
+  screen: "home",
+  level: 0,
+  qs: [],
+  idx: 0,
+  attempt: 0,
+  score: 0,
+  streak: 0,
+  hintShown: false,
+  feedback: null,   // {kind:'good'|'bad', text, why}
+  lastWrong: false,
+  doneStreak: 0
+};
+
+function startRound(level){
+  S.level = level;
+  S.qs = [];
+  var gens = LEVELS[level].gens;
+  for(var i=0;i<10;i++){
+    S.qs.push(pick(gens)());
+  }
+  S.idx = 0; S.attempt = 0; S.score = 0; S.streak = 0;
+  S.hintShown = false; S.feedback = null; S.lastWrong = false; S.doneStreak = 0;
+  S.screen = "play";
+  render();
+}
+
+function submitAnswer(raw){
+  if(S.feedback && S.feedback.kind === "good") return; /* already correct; wait for Next */
+  var q = S.qs[S.idx];
+  var res = q.check(raw);
+  if(res.status === "almost"){
+    S.feedback = { kind:"bad", soft:true, text: res.msg, why:"" };
+    render();
+    return;
+  }
+  if(res.status === "correct"){
+    var pts = (S.attempt === 0 && !S.lastWrong) ? 10 : 5;
+    S.score += pts;
+    S.streak++;
+    if(S.streak > data.bestStreak){ data.bestStreak = S.streak; }
+    data.answered++; data.correct++;
+    persist();
+    S.feedback = { kind:"good", text: pick(PRAISE)+" +"+pts+" points" };
+    render();
+  }else{
+    S.attempt++;
+    if(S.attempt >= 2){
+      /* reveal */
+      data.answered++; persist();
+      S.feedback = { kind:"bad", text:"The answer was "+q.answerText+".", why: q.explain, reveal:true };
+      S.streak = 0;
+      render();
+    }else{
+      S.feedback = { kind:"bad", text: pick(OOPS), why: q.hint };
+      S.hintShown = true;
+      S.lastWrong = true;
+      render();
+    }
+  }
+}
+
+function nextQuestion(){
+  S.idx++;
+  S.attempt = 0; S.hintShown = false; S.feedback = null; S.lastWrong = false;
+  if(S.idx >= S.qs.length){
+    var prev = data.best["L"+S.level] || 0;
+    S.newBest = S.score > prev;
+    if(S.newBest){ data.best["L"+S.level] = S.score; persist(); }
+    S.screen = "done";
+  }
+  render();
+}
+
+/* ---------- rendering ---------- */
+var app = document.getElementById("app");
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+});}
+
+function renderHome(){
+  var rows = "";
+  for(var i=0;i<LEVELS.length;i++){
+    var b = data.best["L"+i];
+    rows += '<button class="level-btn" data-level="'+i+'">'
+      + '<div class="num">'+(i+1)+'</div>'
+      + '<div class="info"><div class="name">'+esc(LEVELS[i].name)+'</div>'
+      + '<div class="desc">'+esc(LEVELS[i].desc)+'</div></div>'
+      + '<div class="best">'+(b ? "best <b>"+b+"</b>" : "not played")+'</div>'
+      + '</button>';
+  }
+  app.innerHTML =
+    '<div class="card">'
+    + '<div class="coachline">Pick a level — you can change anytime. I\'ll keep score.</div>'
+    + '<div class="levels">'+rows+'</div>'
+    + '<div class="stats"><span>Questions answered: <b>'+data.answered+'</b></span>'
+    + '<span>Correct: <b>'+data.correct+'</b></span>'
+    + '<span>Best streak: <b>'+data.bestStreak+'</b> 🔥</span></div>'
+    + '</div>';
+  var btns = app.querySelectorAll(".level-btn");
+  for(var j=0;j<btns.length;j++){
+    (function(btn){
+      btn.addEventListener("click", function(){ startRound(parseInt(btn.getAttribute("data-level"),10)); });
+    })(btns[j]);
+  }
+}
+
+function renderPlay(){
+  var q = S.qs[S.idx];
+  var dots = "";
+  for(var i=0;i<S.qs.length;i++){
+    var cls = "dot";
+    if(i < S.idx) cls += (S.qs[i].earned ? " ok" : " miss");
+    else if(i === S.idx) cls += " on";
+    dots += '<div class="'+cls+'"></div>';
+  }
+  var fb = "";
+  if(S.feedback){
+    var why = S.feedback.why ? '<div class="why">'+esc(S.feedback.why)+'</div>' : "";
+    fb = '<div class="feedback '+S.feedback.kind+'"><b>'+esc(S.feedback.text)+'</b>'+why+'</div>';
+  }
+  var waitingNext = S.feedback && (S.feedback.kind === "good" || S.feedback.reveal);
+  app.innerHTML =
+    '<div class="card">'
+    + '<div class="progress">'+dots+'</div>'
+    + '<div class="coachline">Question '+(S.idx+1)+' of 10 · '+esc(LEVELS[S.level].name)+'</div>'
+    + '<div class="qtext">'+esc(q.text)+' = ?</div>'
+    + '<div class="answer-row">'
+    + (waitingNext
+        ? '<button class="btn wide" id="nextbtn">Next question →</button>'
+        : '<input id="ans" inputmode="text" autocomplete="off" placeholder="Your answer" autofocus>'
+          +'<button class="btn" id="checkbtn">Check</button>')
+    + '</div>'
+    + (S.hintShown || waitingNext ? "" :
+        '<div class="row"><button class="btn ghost" id="hintbtn">💡 Give me a hint</button></div>')
+    + (S.hintShown && !(S.feedback && S.feedback.reveal) ?
+        '<div class="hintbox"><b>Hint</b>'+esc(q.hint)+'</div>' : "")
+    + fb
+    + '<div class="meta"><span>Score: <b>'+S.score+'</b></span>'
+    + '<span class="streak">Streak: <b>'+S.streak+'</b> '+(S.streak>=3?"🔥":"")+'</span></div>'
+    + '<button class="quit" id="homebtn">← leave round</button>'
+    + '</div>';
+
+  if(waitingNext){
+    document.getElementById("nextbtn").addEventListener("click", nextQuestion);
+  }else{
+    var input = document.getElementById("ans");
+    input.focus();
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ submitAnswer(input.value); }
+    });
+    document.getElementById("checkbtn").addEventListener("click", function(){ submitAnswer(input.value); });
+    var hb = document.getElementById("hintbtn");
+    if(hb){ hb.addEventListener("click", function(){ S.hintShown = true; render(); }); }
+  }
+  document.getElementById("homebtn").addEventListener("click", function(){ S.screen="home"; render(); });
+}
+
+function renderDone(){
+  var pct = S.score;
+  var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
+  var msg = pct >= 85 ? "Incredible round — Coach Pip is doing a happy little fox dance."
+    : (pct >= 60 ? "Strong work. One more round and you'll own this."
+    : (pct >= 35 ? "Good hustle — every hint you read makes the next round easier."
+    : "Tough round. That's how learning starts. Try again — I'll be nicer this time. 😉"));
+  app.innerHTML =
+    '<div class="card done">'
+    + (S.newBest ? '<div class="newbest">New personal best!</div><br>' : '')
+    + '<div class="stars">'+stars+'</div>'
+    + '<h2>Round complete</h2>'
+    + '<div class="score">'+S.score+'<span style="font-size:20px;color:var(--muted);font-weight:600"> / 100</span></div>'
+    + '<p class="sub">'+esc(msg)+'</p>'
+    + '<div class="row"><button class="btn ghost" id="homebtn2">Change level</button>'
+    + '<button class="btn" id="againbtn">Play again →</button></div>'
+    + '</div>';
+  document.getElementById("againbtn").addEventListener("click", function(){ startRound(S.level); });
+  document.getElementById("homebtn2").addEventListener("click", function(){ S.screen="home"; render(); });
+}
+
+function render(){
+  if(S.screen === "home") renderHome();
+  else if(S.screen === "play") renderPlay();
+  else renderDone();
+}
+
+/* track per-question earned status for progress dots */
+var _submit = submitAnswer;
+submitAnswer = function(raw){
+  var before = (S.feedback && S.feedback.kind === "good");
+  _submit(raw);
+  var q = S.qs[S.idx];
+  if(q){ q.earned = !!(S.feedback && S.feedback.kind === "good"); }
+};
+
+/* test hook */
+window.__MR = { state: S, startRound: startRound, data: data, LEVELS: LEVELS };
+
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('./sw.js'); } catch(e){}
+}
+
+render();
+})();
+</script>
+</body>
+</html>

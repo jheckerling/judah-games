@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Rounds</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --ink:#22303a;
+    --muted:#6b7887;
+    --card:#ffffff;
+    --bg:#eef3f6;
+    --accent:#0e7c86;
+    --accent-ink:#fff;
+    --good:#1f9d55;
+    --good-bg:#e7f6ee;
+    --line:#d9e2e8;
+    --gold:#f0a81f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    min-height:100vh;
+    padding:28px 16px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .brand .owl{font-size:40px;line-height:1}
+  .brand h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .brand .tag{color:var(--muted);font-size:14px;margin:2px 0 0}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px;
+    margin-top:18px;
+    box-shadow:0 10px 30px rgba(20,50,70,.08);
+  }
+  .levels{display:grid;gap:12px;margin-top:8px}
+  .level-btn{
+    display:flex;align-items:center;gap:14px;
+    width:100%;text-align:left;
+    background:#f8fbfc;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    cursor:pointer;
+    font:inherit;color:inherit;
+    transition:transform .06s ease, border-color .12s ease;
+  }
+  .level-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .level-btn .num{
+    width:38px;height:38px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;color:#fff;background:var(--accent);
+  }
+  .level-btn .info{flex:1}
+  .level-btn .name{font-weight:600;font-size:16px}
+  .level-btn .desc{color:var(--muted);font-size:13px;margin-top:2px}
+  .level-btn .best{text-align:right;font-size:13px;color:var(--muted);flex:none}
+  .level-btn .best b{color:var(--ink);font-size:15px}
+  .stats{display:flex;gap:18px;margin-top:14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+  .stats b{color:var(--ink)}
+  .progress{display:flex;gap:6px;margin:4px 0 18px}
+  .dot{flex:1;height:6px;border-radius:3px;background:#e2eaee}
+  .dot.on{background:var(--accent)}
+  .dot.ok{background:var(--good)}
+  .dot.miss{background:#e5b9b0}
+  .coachline{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .qtext{
+    font-size:26px;font-weight:700;text-align:center;
+    margin:10px 0 20px;line-height:1.25;
+  }
+  .opts{display:grid;gap:10px}
+  .opt{
+    font:inherit;font-size:17px;
+    text-align:left;
+    background:#f8fbfc;
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:13px 16px;
+    cursor:pointer;color:inherit;
+    transition:border-color .1s ease, transform .06s ease;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+  .opt:disabled{cursor:default;opacity:.55}
+  .opt.good{background:var(--good-bg);border-color:var(--good);opacity:1;font-weight:600}
+  .opt.bad{background:#fceae5;border-color:#d99a8b;opacity:1}
+  .btn{
+    font:inherit;font-weight:600;font-size:16px;
+    border:none;border-radius:12px;padding:12px 20px;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn.wide{width:100%;margin-top:14px}
+  .hintbox{
+    margin-top:16px;padding:14px 16px;border-radius:12px;
+    background:#fdf1e3;color:#b45309;font-size:15px;
+    border:1px solid #f3ddb8;
+  }
+  .hintbox b{display:block;margin-bottom:2px}
+  .feedback{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:15px}
+  .feedback.good{background:var(--good-bg);color:var(--good)}
+  .feedback.bad{background:#fceae5;color:#b3432b}
+  .feedback .why{margin-top:4px;font-size:14px;opacity:.85}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:18px}
+  .meta .streak b{color:var(--accent)}
+  .done{text-align:center}
+  .stars{font-size:52px;letter-spacing:6px;margin:6px 0 10px}
+  .done h2{font-size:26px;margin:0 0 4px}
+  .done .score{font-size:44px;font-weight:800;margin:10px 0 2px}
+  .done .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .newbest{display:inline-block;background:var(--good-bg);color:var(--good);
+    font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row .btn{flex:1}
+  .quit{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;
+    cursor:pointer;margin-top:16px;text-decoration:underline}
+  @media (max-width:480px){ .qtext{font-size:21px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="owl">🦉</div>
+    <div>
+      <h1>Word Rounds</h1>
+      <p class="tag">Coach Olive here. Ten questions a round, hints are always free, and second tries are brave.</p>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+var ri = function(a,b){ return Math.floor(Math.random()*(b-a+1))+a; };
+var pick = function(arr){ return arr[ri(0,arr.length-1)]; };
+function sample3(pool, correct){
+  var out = [], seen = {}, guard = 0;
+  var c = String(correct).toLowerCase();
+  while(out.length < 3 && guard < 500){
+    guard++;
+    var v = pick(pool);
+    var k = String(v).toLowerCase();
+    if(k === c || seen[k]) continue;
+    /* also skip near-duplicates of things already chosen */
+    if(k.split(" ")[0] === c.split(" ")[0] && k.split(" ")[0].length > 4) continue;
+    seen[k] = 1; out.push(v);
+  }
+  return out;
+}
+var shuffle = function(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+};
+
+var store = (function(){
+  var KEY = "word-rounds-v1";
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; }
+  }
+  function save(d){
+    try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
+  }
+  return { load: load, save: save };
+})();
+
+var data = store.load();
+data.best = data.best || {};
+data.answered = data.answered || 0;
+data.correct = data.correct || 0;
+data.bestStreak = data.bestStreak || 0;
+function persist(){ store.save(data); }
+
+/* ---------- word data ---------- */
+var SYN = [
+  ["happy","joyful"],["big","large"],["quick","swift"],["smart","clever"],
+  ["brave","fearless"],["tired","sleepy"],["quiet","silent"],["angry","furious"],
+  ["strange","odd"],["help","assist"],["easy","simple"],["rich","wealthy"],
+  ["neat","tidy"],["funny","humorous"],["begin","start"],["finish","complete"],
+  ["shout","yell"],["cold","frigid"],["strong","mighty"],["fake","phony"],
+  ["honest","sincere"],["famous","well-known"],["careful","cautious"],
+  ["gather","collect"],["hidden","concealed"],["repair","fix"],
+  ["enormous","gigantic"],["weird","bizarre"],["polite","courteous"],
+  ["exact","precise"],["choose","select"],["confess","admit"],
+  ["applaud","clap"],["vacant","empty"],["sturdy","solid"],["purchase","buy"],
+  ["amusing","funny"],["seldom","rarely"],["halt","stop"],["dread","fear"],
+  ["observe","watch"],["persuade","convince"]
+];
+
+var ANT = [
+  ["hot","cold"],["big","small"],["fast","slow"],["happy","sad"],
+  ["open","closed"],["light","dark"],["loud","quiet"],["early","late"],
+  ["wet","dry"],["full","empty"],["strong","weak"],["clean","dirty"],
+  ["easy","hard"],["near","far"],["awake","asleep"],["brave","timid"],
+  ["rich","poor"],["generous","stingy"],["expand","shrink"],["victory","defeat"],
+  ["ancient","modern"],["remember","forget"],["arrive","depart"],
+  ["push","pull"],["wide","narrow"],["deep","shallow"]
+];
+
+/* [root, meaning, example word, hint opener] */
+var ROOTS = [
+  ["aqua","water","aquarium","aquatic"],
+  ["bio","life","biology","biologist"],
+  ["phon","sound","telephone","microphone"],
+  ["graph","write","autograph","graphite"],
+  ["auto","self","automatic","autopilot"],
+  ["bene","good","benefit","benevolent"],
+  ["mal","bad","malfunction","malice"],
+  ["dict","say","predict","dictionary"],
+  ["port","carry","transport","portable"],
+  ["ject","throw","project","eject"],
+  ["spect","look","inspect","spectator"],
+  ["cred","believe","incredible","credit"],
+  ["tele","far","telescope","television"],
+  ["therm","heat","thermometer","thermal"],
+  ["vis","see","visible","video"],
+  ["aud","hear","audible","audience"],
+  ["geo","earth","geology","geography"],
+  ["pre","before","preview","prevent"],
+  ["post","after","postgame","postpone"],
+  ["re","again","replay","redo"],
+  ["un","not","unhappy","untie"],
+  ["dis","not / opposite","disagree","disappear"],
+  ["less","without","hopeless","endless"],
+  ["ful","full of","joyful","playful"],
+  ["er","one who","teacher","baker"]
+];
+
+/* [word, kid-friendly definition] */
+var DEFS = [
+  ["ancient","very, very old"],
+  ["feeble","weak and wobbly"],
+  ["glisten","to shine and sparkle"],
+  ["persuade","to talk someone into something"],
+  ["fragile","easily broken"],
+  ["generous","loves to give and share"],
+  ["abundant","having plenty; more than enough"],
+  ["dread","to fear something coming"],
+  ["commence","to begin; to start"],
+  ["peculiar","strange; not normal"],
+  ["mimic","to copy exactly"],
+  ["vast","huge and wide open"],
+  ["weary","very, very tired"],
+  ["accurate","exactly right; no mistakes"],
+  ["delay","to make something happen later"],
+  ["blend","to mix together smoothly"],
+  ["soar","to fly up high"],
+  ["courteous","polite and respectful"],
+  ["admire","to look up to someone"],
+  ["loyal","always faithful; never leaves your side"],
+  ["timid","shy and nervous"],
+  ["gallop","to run fast like a horse"],
+  ["prickly","covered in sharp little points"],
+  ["crumple","to crush into a ball"],
+  ["dusk","the dim time just after sunset"],
+  ["breeze","a soft, gentle wind"],
+  ["drizzle","light, misty rain"],
+  ["chuckle","a small, quiet laugh"],
+  ["refuse","to say no"],
+  ["chatter","to talk quickly and a lot"],
+  ["clumsy","likely to trip or drop things"],
+  ["brittle","hard but snaps easily"],
+  ["hurl","to throw with force"],
+  ["jolly","happy and cheerful"],
+  ["gloomy","dark and gloom-filled; sad"],
+  ["vanish","to disappear completely"],
+  ["sturdy","strongly built; hard to break"],
+  ["reluctant","not wanting to do it"],
+  ["glance","a quick look"],
+  ["snoop","to spy and poke around"]
+];
+
+/* grammar: {q, opts, c (index in opts), hint, ex} */
+var GRAMMAR = [
+  {q:"Yesterday we ___ to the lake.", opts:["goed","went","gone","go"], c:1,
+   hint:"'Go' is irregular — its past tense doesn't follow the -ed pattern.", ex:"The past tense of 'go' is 'went'."},
+  {q:"There ___ three cookies left in the jar.", opts:["is","was","are","be"], c:2,
+   hint:"'Cookies' is plural — the verb has to match.", ex:"Plural subject 'cookies' takes 'are'."},
+  {q:"The box of crayons ___ on the table.", opts:["is","are","were","be"], c:0,
+   hint:"Who is on the table — the box or the crayons?", ex:"The subject is 'box' (singular) → 'is'."},
+  {q:"Each of the players ___ a helmet.", opts:["have","has","having","haves"], c:1,
+   hint:"'Each' always means ONE.", ex:"'Each' is singular → 'has'."},
+  {q:"___ going to the game tonight?", opts:["Their","There","They're","Theirs"], c:2,
+   hint:"Which one is short for 'they are'?", ex:"'They're' = 'they are'. 'Their' shows ownership; 'there' is a place."},
+  {q:"The dog wagged ___ tail.", opts:["it's","its","its'","it is"], c:1,
+   hint:"One of these means 'it is'. You don't want that one.", ex:"'Its' shows ownership. 'It's' means 'it is'."},
+  {q:"Neither answer ___ correct.", opts:["are","were","is","been"], c:2,
+   hint:"'Neither' means 'not one of them'.", ex:"'Neither' is singular → 'is'."},
+  {q:"My friends and I ___ soccer after school.", opts:["plays","play","playing","is playing"], c:1,
+   hint:"'My friends and I' is more than one person.", ex:"A plural subject takes 'play' — no -s."},
+  {q:"Which word is the NOUN? — “The old lighthouse blinked through the storm.”", opts:["old","lighthouse","blinked","through"], c:1,
+   hint:"A noun is a person, place, or thing.", ex:"'Lighthouse' is a thing → the noun. 'Old' describes it; 'blinked' is the action."},
+  {q:"Which word is the ADJECTIVE? — “The hungry caterpillar munched the leaf.”", opts:["hungry","caterpillar","munched","leaf"], c:0,
+   hint:"An adjective describes a noun.", ex:"'Hungry' describes the caterpillar → adjective."},
+  {q:"Which word is the VERB? — “A gentle breeze drifted across the meadow.”", opts:["gentle","breeze","drifted","meadow"], c:2,
+   hint:"The verb is the action word.", ex:"'Drifted' is the action → verb."},
+  {q:"Which word is the ADVERB? — “He ran quickly to the gate.”", opts:["ran","quickly","gate","he"], c:1,
+   hint:"An adverb describes HOW something is done — it often ends in -ly.", ex:"'Quickly' tells how he ran → adverb."},
+  {q:"Which sentence is punctuated correctly?", opts:["Let's eat Grandma.","Let's eat, Grandma.","Lets eat Grandma.","Lets eat, grandma."], c:1,
+   hint:"You're talking TO Grandma — a comma saves her.", ex:"'Let's eat, Grandma.' — the comma makes Grandma the person being addressed."},
+  {q:"The plural of 'mouse' is ___.", opts:["mouses","mices","mice","mousies"], c:2,
+   hint:"Some animals change their whole vowel instead of adding -s.", ex:"mouse → mice (irregular plural)."},
+  {q:"The plural of 'goose' is ___.", opts:["gooses","geese","geeses","goosen"], c:1,
+   hint:"It follows the same vowel-change pattern as 'mouse'.", ex:"goose → geese."},
+  {q:"The past tense of 'catch' is ___.", opts:["catched","caught","catchen","catching"], c:1,
+   hint:"Its cousin 'teach' becomes 'taught'.", ex:"catch → caught (irregular past)."},
+  {q:"The past tense of 'swing' is ___.", opts:["swinged","swingged","swung","swang"], c:2,
+   hint:"Ring → rang → rung. Swing does the same vowel trick.", ex:"swing → swung."},
+  {q:"___ is my backpack?", opts:["Were","Where","Wear","We're"], c:1,
+   hint:"One of these asks about a place.", ex:"'Where' asks about a place. 'Wear' is for clothes; 'were' is a verb."},
+  {q:"Which is a complete sentence?", opts:["Running down the street.","She ran down the street.","Down the street she.","Because it was raining."], c:1,
+   hint:"A complete sentence needs someone doing something.", ex:"'She ran down the street' has a subject (she) and a verb (ran)."},
+  {q:"Fix the double negative: “I don't want no homework.”", opts:["I don't want any homework.","I don't want nothing homework.","I want no any homework.","I don't never want homework."], c:0,
+   hint:"'Don't' is already negative, so the second negative has to flip positive.", ex:"One negative ('don't') + 'any': I don't want any homework."},
+  {q:"The dogs that live next door ___ very loud.", opts:["is","are","was","am"], c:1,
+   hint:"Ask: WHO is loud? Then match the number.", ex:"The subject is 'dogs' (plural) → 'are'."},
+  {q:"Which sentence uses capitals correctly?", opts:["We visited Paris in June.","we visited Paris in June.","We Visited Paris In June.","We visited paris in june."], c:0,
+   hint:"Capitals go at the start and on names — not on ordinary words.", ex:"Capital at the start; 'Paris' and 'June' are proper nouns."},
+  {q:"___ turn is it?", opts:["Who's","Whose","Whos","Whose's"], c:1,
+   hint:"One means 'who is'; the other asks who something belongs to.", ex:"'Whose' asks about ownership. 'Who's' = 'who is'."},
+  {q:"The team celebrated ___ victory.", opts:["it's","its","its'","it is'"], c:1,
+   hint:"Teams don't own things with apostrophes.", ex:"'Its' shows ownership. 'It's' means 'it is'."},
+  {q:"My little sister ___ like broccoli.", opts:["don't","doesn't","isn't","not"], c:1,
+   hint:"'Sister' is one person — she needs the -s.", ex:"He / she / it takes 'doesn't'."},
+  {q:"Which is correct?", opts:["more funnier","funnier","most funniest","funnier more"], c:1,
+   hint:"'Funnier' already means 'more funny' — don't stack them.", ex:"Short adjectives take -er: funny → funnier."},
+  {q:"Which word is the PRONOUN? — “They gave her the ball.”", opts:["They","gave","ball","the"], c:0,
+   hint:"A pronoun stands in for someone's name.", ex:"'They' stands in for people's names → pronoun."},
+  {q:"“What time is it___”", opts:[".","?","!",","], c:1,
+   hint:"It's asking something.", ex:"Questions end with a question mark."}
+];
+
+/* ---------- question generators ---------- */
+function makeChoice(text, correct, distractors, hint, explain){
+  var opts = shuffle([correct].concat(distractors));
+  return {
+    text: text,
+    options: opts,
+    answerText: correct,
+    hint: hint,
+    explain: explain,
+    check: function(raw){
+      var i = parseInt(raw, 10);
+      if(isNaN(i) || i < 0 || i >= opts.length) return { status:"wrong", msg:"Pick one of the choices." };
+      if(opts[i] === correct) return { status:"correct", correctIdx: i };
+      return { status:"wrong", pickedIdx: i };
+    }
+  };
+}
+
+function qSynonym(){
+  var p = pick(SYN);
+  var dis = sample3(SYN.map(function(x){return x[1];}), p[1]);
+  return makeChoice(
+    "Which word means about the same as “"+p[0]+"”?",
+    p[1], dis,
+    "Try swapping each one into a sentence with “"+p[0]+"”. Which one keeps the meaning?",
+    "“"+p[1]+"” is a synonym of “"+p[0]+"” — same idea, different word."
+  );
+}
+function qAntonym(){
+  var p = pick(ANT);
+  var pool = ANT.map(function(x){return x[1];});
+  var dis = sample3(pool, p[1]);
+  return makeChoice(
+    "What is the OPPOSITE of “"+p[0]+"”?",
+    p[1], dis,
+    "Picture it: if something is "+p[0]+", what is it NOT?",
+    "“"+p[1]+"” is the opposite of “"+p[0]+"”."
+  );
+}
+function qRootMeaning(){
+  var card = pick(ROOTS);
+  var dis = sample3(ROOTS.map(function(x){return x[1];}), card[1]);
+  return makeChoice(
+    "In the word “"+card[2]+"”, what does “"+card[0]+"” mean?",
+    card[1], dis,
+    "Think of “"+card[3]+"” — it has the same root. What do “"+card[2]+"” and “"+card[3]+"” have in common?",
+    "“"+card[0]+"” means “"+card[1]+"” — so “"+card[2]+"” relates to "+card[1].split(" ")[0]+"."
+  );
+}
+function qRootWhichWord(){
+  var card = pick(ROOTS);
+  var dis = sample3(ROOTS.map(function(x){return x[2];}), card[2]);
+  return makeChoice(
+    "Which word contains a part that means “"+card[1]+"”?",
+    card[2], dis,
+    "Say each word slowly and listen for the root inside it.",
+    "“"+card[2]+"” contains “"+card[0]+"”, which means “"+card[1]+"”."
+  );
+}
+function qDefinition(){
+  var p = pick(DEFS);
+  var dis = sample3(DEFS.map(function(x){return x[1];}), p[1]);
+  return makeChoice(
+    "What does “"+p[0]+"” mean?",
+    p[1], dis,
+    "Cross out the two that couldn't possibly fit, then choose between the last two.",
+    "“"+p[0]+"” means “"+p[1]+"”."
+  );
+}
+function qGrammar(){
+  var g = pick(GRAMMAR);
+  return makeChoice(g.q, g.opts[g.c], g.opts.filter(function(_,i){return i !== g.c;}), g.hint, g.ex);
+}
+
+var LEVELS = [
+  { name:"Same & Opposite", desc:"Grades 2–4 · synonyms and antonyms", gens:[qSynonym,qSynonym,qAntonym] },
+  { name:"Word Builder", desc:"Grades 3–6 · roots, prefixes and suffixes", gens:[qRootMeaning,qRootMeaning,qRootWhichWord] },
+  { name:"Word Wizard", desc:"Grades 4–8 · what words really mean", gens:[qDefinition,qDefinition,qSynonym] },
+  { name:"Grammar Detective", desc:"Grades 3–7 · fix it, name it, own it", gens:[qGrammar] }
+];
+
+/* ---------- game state ---------- */
+var PRAISE = ["Nice ear!","You cracked it!","That's the word!","Exactly right!","Vocabulary power!","Boom — correct!"];
+var OOPS = ["Not quite — no worries. Here's a hint 👇","Close! Try again with this hint 👇","Good try. Let's look at it together 👇"];
+
+var S = {
+  screen:"home", level:0, qs:[], idx:0, attempt:0,
+  score:0, streak:0, hintShown:false, feedback:null, picked:[],
+  newBest:false
+};
+
+function startRound(level){
+  S.level = level;
+  S.qs = [];
+  var gens = LEVELS[level].gens;
+  var last = null;
+  for(var i=0;i<10;i++){
+    var g, guard = 0;
+    do { g = pick(gens); guard++; } while(g === last && guard < 10);
+    last = g;
+    S.qs.push(g());
+  }
+  S.idx = 0; S.attempt = 0; S.score = 0; S.streak = 0;
+  S.hintShown = false; S.feedback = null; S.picked = []; S.newBest = false;
+  S.screen = "play";
+  render();
+}
+
+function submitAnswer(choiceIdx){
+  if(S.feedback && S.feedback.kind === "good") return;
+  var q = S.qs[S.idx];
+  var res = q.check(String(choiceIdx));
+  if(res.status === "correct"){
+    var pts = (S.attempt === 0) ? 10 : 5;
+    S.score += pts;
+    S.streak++;
+    if(S.streak > data.bestStreak){ data.bestStreak = S.streak; }
+    data.answered++; data.correct++;
+    persist();
+    S.feedback = { kind:"good", text: pick(PRAISE)+" +"+pts+" points", correctIdx: res.correctIdx };
+    render();
+  }else{
+    S.attempt++;
+    S.picked.push(res.pickedIdx);
+    if(S.attempt >= 2){
+      data.answered++;
+      persist();
+      S.streak = 0;
+      S.feedback = { kind:"bad", text:"The answer was “"+q.answerText+"”.", why:q.explain, reveal:true,
+                     correctIdx: q.options.indexOf(q.answerText) };
+      render();
+    }else{
+      S.feedback = { kind:"bad", text: pick(OOPS), why: q.hint };
+      S.hintShown = true;
+      render();
+    }
+  }
+}
+
+function nextQuestion(){
+  S.idx++;
+  S.attempt = 0; S.hintShown = false; S.feedback = null; S.picked = [];
+  if(S.idx >= S.qs.length){
+    var prev = data.best["L"+S.level] || 0;
+    S.newBest = S.score > prev;
+    if(S.newBest){ data.best["L"+S.level] = S.score; persist(); }
+    S.screen = "done";
+  }
+  render();
+}
+
+/* ---------- rendering ---------- */
+var app = document.getElementById("app");
+
+function esc(s){
+  var A = String.fromCharCode(38);
+  var map = {};
+  map["&"] = A + "amp;";
+  map["<"] = A + "lt;";
+  map[">"] = A + "gt;";
+  map['"'] = A + "quot;";
+  return String(s).replace(/[&<>"]/g, function(c){ return map[c]; });
+}
+
+function renderHome(){
+  var rows = "";
+  for(var i=0;i<LEVELS.length;i++){
+    var b = data.best["L"+i];
+    rows += '<button class="level-btn" data-level="'+i+'">'
+      + '<div class="num">'+(i+1)+'</div>'
+      + '<div class="info"><div class="name">'+esc(LEVELS[i].name)+'</div>'
+      + '<div class="desc">'+esc(LEVELS[i].desc)+'</div></div>'
+      + '<div class="best">'+(b ? "best <b>"+b+"</b>" : "not played")+'</div>'
+      + '</button>';
+  }
+  app.innerHTML =
+    '<div class="card">'
+    + '<div class="coachline">Pick a level — you can change anytime. I\'ll keep score.</div>'
+    + '<div class="levels">'+rows+'</div>'
+    + '<div class="stats"><span>Questions answered: <b>'+data.answered+'</b></span>'
+    + '<span>Correct: <b>'+data.correct+'</b></span>'
+    + '<span>Best streak: <b>'+data.bestStreak+'</b> 🔥</span></div>'
+    + '</div>';
+  var btns = app.querySelectorAll(".level-btn");
+  for(var j=0;j<btns.length;j++){
+    (function(btn){
+      btn.addEventListener("click", function(){ startRound(parseInt(btn.getAttribute("data-level"),10)); });
+    })(btns[j]);
+  }
+}
+
+function renderPlay(){
+  var q = S.qs[S.idx];
+  var dots = "";
+  for(var i=0;i<S.qs.length;i++){
+    var cls = "dot";
+    if(i < S.idx) cls += (S.qs[i].earned ? " ok" : " miss");
+    else if(i === S.idx) cls += " on";
+    dots += '<div class="'+cls+'"></div>';
+  }
+  var waitingNext = S.feedback && (S.feedback.kind === "good" || S.feedback.reveal);
+  var optsHtml = "";
+  for(var k=0;k<q.options.length;k++){
+    var cls = "opt";
+    var dis = waitingNext || (S.picked.indexOf(k) !== -1);
+    if(waitingNext && S.feedback.correctIdx === k) cls += " good";
+    if(!waitingNext && S.picked.indexOf(k) !== -1) cls += " bad";
+    optsHtml += '<button class="'+cls+'" data-opt="'+k+'"'+(dis?' disabled':'')+'>'+esc(q.options[k])+'</button>';
+  }
+  var fb = "";
+  if(S.feedback){
+    var why = S.feedback.why ? '<div class="why">'+esc(S.feedback.why)+'</div>' : "";
+    fb = '<div class="feedback '+S.feedback.kind+'"><b>'+esc(S.feedback.text)+'</b>'+why+'</div>';
+  }
+  app.innerHTML =
+    '<div class="card">'
+    + '<div class="progress">'+dots+'</div>'
+    + '<div class="coachline">Question '+(S.idx+1)+' of 10 · '+esc(LEVELS[S.level].name)+'</div>'
+    + '<div class="qtext">'+esc(q.text)+'</div>'
+    + '<div class="opts">'+optsHtml+'</div>'
+    + (S.hintShown && !waitingNext ?
+        '<div class="hintbox"><b>Hint</b>'+esc(q.hint)+'</div>' : "")
+    + (!S.hintShown && !waitingNext ?
+        '<div class="row"><button class="btn" id="hintbtn" style="background:#f1ece2;color:var(--ink)">💡 Give me a hint</button></div>' : "")
+    + (waitingNext ? '<button class="btn wide" id="nextbtn">Next question →</button>' : "")
+    + fb
+    + '<div class="meta"><span>Score: <b>'+S.score+'</b></span>'
+    + '<span class="streak">Streak: <b>'+S.streak+'</b> '+(S.streak>=3?"🔥":"")+'</span></div>'
+    + '<button class="quit" id="homebtn">← leave round</button>'
+    + '</div>';
+
+  var ob = app.querySelectorAll(".opt");
+  for(var m=0;m<ob.length;m++){
+    (function(btn){
+      btn.addEventListener("click", function(){
+        submitAnswer(parseInt(btn.getAttribute("data-opt"),10));
+        var qq = S.qs[S.idx];
+        if(qq){ qq.earned = !!(S.feedback && S.feedback.kind === "good"); }
+      });
+    })(ob[m]);
+  }
+  var hb = document.getElementById("hintbtn");
+  if(hb){ hb.addEventListener("click", function(){ S.hintShown = true; render(); }); }
+  var nb = document.getElementById("nextbtn");
+  if(nb){ nb.addEventListener("click", nextQuestion); }
+  document.getElementById("homebtn").addEventListener("click", function(){ S.screen="home"; render(); });
+}
+
+function renderDone(){
+  var pct = S.score;
+  var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
+  var msg = pct >= 85 ? "Incredible — Coach Olive is hooting with pride."
+    : (pct >= 60 ? "Strong round. Your word collection is growing."
+    : (pct >= 35 ? "Good hustle — every hint you read makes the next round easier."
+    : "Tough round. That's how learning starts. Try again — I'll go easier on the fancy words. 😉"));
+  app.innerHTML =
+    '<div class="card done">'
+    + (S.newBest ? '<div class="newbest">New personal best!</div>' : '')
+    + '<div class="stars">'+stars+'</div>'
+    + '<h2>Round complete</h2>'
+    + '<div class="score">'+S.score+'<span style="font-size:20px;color:var(--muted);font-weight:600"> / 100</span></div>'
+    + '<p class="sub">'+esc(msg)+'</p>'
+    + '<div class="row"><button class="btn" id="homebtn2" style="background:#f1ece2;color:var(--ink)">Change level</button>'
+    + '<button class="btn" id="againbtn">Play again →</button></div>'
+    + '</div>';
+  document.getElementById("againbtn").addEventListener("click", function(){ startRound(S.level); });
+  document.getElementById("homebtn2").addEventListener("click", function(){ S.screen="home"; render(); });
+}
+
+function render(){
+  if(S.screen === "home") renderHome();
+  else if(S.screen === "play") renderPlay();
+  else renderDone();
+}
+
+window.__WR = { state: S, startRound: startRound, data: data, LEVELS: LEVELS };
+
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('./sw.js'); } catch(e){}
+}
+
+render();
+})();
+</script>
+</body>
+</html>

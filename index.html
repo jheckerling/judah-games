@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judah's Games</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --ink:#2b2540;
+    --muted:#7a7390;
+    --card:#ffffff;
+    --bg:#f7f3ec;
+    --line:#e7e0d4;
+    --orange:#e8632b;
+    --teal:#0e7c86;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    min-height:100vh;padding:40px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:30px;margin:0;letter-spacing:-.02em}
+  .tag{color:var(--muted);font-size:15px;margin:6px 0 0}
+  .games{display:grid;gap:16px;margin-top:28px}
+  .g{
+    display:flex;align-items:center;gap:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px 20px;text-decoration:none;color:inherit;
+    box-shadow:0 10px 30px rgba(60,45,20,.07);
+    transition:transform .08s ease, border-color .12s ease;
+  }
+  .g:hover{transform:translateY(-2px);border-color:var(--orange)}
+  .g.teal:hover{border-color:var(--teal)}
+  .g .emoji{font-size:44px;line-height:1}
+  .g .info{flex:1}
+  .g .name{font-weight:700;font-size:19px}
+  .g .desc{color:var(--muted);font-size:14px;margin-top:3px}
+  .g .go{font-size:22px;color:var(--muted)}
+  .note{
+    margin-top:26px;color:var(--muted);font-size:13px;line-height:1.5;
+    text-align:center;padding:0 12px;
+  }
+  .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Judah's Games 🎿</h1>
+  <p class="tag">Ten-question rounds. Hints always free. Works with or without signal.</p>
+  <div class="games">
+    <a class="g" href="./math-rounds.html">
+      <div class="emoji">🦊</div>
+      <div class="info">
+        <div class="name">Math Rounds</div>
+        <div class="desc">Add, subtract, multiply, fractions, pre-algebra — Coach Pip keeps score.</div>
+      </div>
+      <div class="go">→</div>
+    </a>
+    <a class="g teal" href="./word-rounds.html">
+      <div class="emoji">🦉</div>
+      <div class="info">
+        <div class="name">Word Rounds</div>
+        <div class="desc">Synonyms, word roots, definitions, grammar detective — Coach Olive keeps score.</div>
+      </div>
+      <div class="go">→</div>
+    </a>
+  </div>
+  <p class="note">On iPad: open this page in Safari, tap Share, then “Add to Home Screen.”<br>After the first open, the games work with no internet at all — perfect for the ride to the mountain.</p>
+  <a class="back" href="./index.html">↺ back to menu (in-game link)</a>
+</div>
+<script>
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('./sw.js'); } catch(e){}
+}
+</script>
+</body>
+</html>
