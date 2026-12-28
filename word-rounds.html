@@ -152,6 +152,7 @@
 </div>
 
 <script src="./celebration.js"></script>
+<script src="./tracker.js"></script>
 <script>
 (function(){
 "use strict";
@@ -535,9 +536,10 @@ function startRound(level){
     last = g;
     S.qs.push(g());
   }
-  S.idx = 0; S.attempt = 0; S.score = 0; S.streak = 0;
-  S.hintShown = false; S.feedback = null; S.picked = []; S.newBest = false;
-  S.screen = "play";
+  S.idx=0; S.attempt=0; S.score=0; S.streak=0;
+  S.hintShown=false; S.feedback=null; S.picked=[]; S.newBest=false;
+  S.screen="play";
+  if(window.judahTrackStart) window.judahTrackStart("word", level+1, LEVELS[level].name);
   render();
 }
 
@@ -583,6 +585,10 @@ function nextQuestion(){
       data.currentLevel = Math.max(data.currentLevel || 0, S.level + 1);
     }
     persist();
+    if(window.judahTrackFinish){
+      var rightCount = S.qs.filter(function(q){ return q.earned; }).length;
+      window.judahTrackFinish(S.score, rightCount, S.qs.length);
+    }
     S.screen = "done";
   }
   render();

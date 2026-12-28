@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Judah's Progress — Parent Report</title>
+<style>
+  :root{
+    --bg:#f7f3ec;--card:#fff;--ink:#2b2540;--muted:#7a7390;--line:#e7e0d4;
+    --accent:#e8632b;--good:#1f9d55;--good-soft:#e8f8ef;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  h1{font-size:26px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+  .actions{display:flex;gap:8px}
+  .btn{
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;
+    cursor:pointer;text-decoration:none;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .summary{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;
+  }
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;text-align:center;
+  }
+  .stat .val{font-size:24px;font-weight:800;color:var(--ink)}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+  .day-card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 20px;margin-bottom:14px;
+    box-shadow:0 6px 20px rgba(60,45,20,.05);
+  }
+  .day-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap;
+  }
+  .day-title{font-weight:800;font-size:17px}
+  .day-meta{font-size:13px;color:var(--muted)}
+  .day-meta b{color:var(--ink)}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:9px 0;border-bottom:1px dashed #efe9de;font-size:14px;
+  }
+  .row:last-child{border-bottom:none;padding-bottom:0}
+  .row-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .emoji{font-size:22px;flex:none}
+  .r-title{font-weight:700}
+  .r-sub{font-size:12px;color:var(--muted)}
+  .row-right{text-align:right;white-space:nowrap}
+  .score{
+    display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:13px;
+    background:#f3efe7;color:var(--ink);
+  }
+  .score.great{background:var(--good-soft);color:#146838}
+  .dur{font-size:12px;color:var(--muted);margin-top:2px}
+  .empty{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:36px 20px;text-align:center;color:var(--muted);font-size:15px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Judah’s Progress 📊</h1>
+      <p class="sub">Daily time spent, games played &amp; scores (synced from his iPad)</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refresh">↻ Refresh</button>
+      <a class="btn" href="./index.html">← Games</a>
+    </div>
+  </div>
+  <div id="content"><div class="empty">Loading report…</div></div>
+</div>
+<script>
+(function(){
+"use strict";
+var DB_URL = "https://judah-games-jheck-default-rtdb.firebaseio.com/logs_8f3k9a2m.json";
+var ICONS = { math:"🦊 Math", word:"🦉 Words", spanish:"🦜 Spanish" };
+
+function fmtDur(sec){
+  sec = sec || 0;
+  if(sec < 60) return sec + "s";
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return s ? (m + "m " + s + "s") : (m + "m");
+}
+function fmtMins(sec){
+  var m = Math.round((sec || 0) / 60);
+  return m < 1 ? ((sec||0)+"s") : (m + " min");
+}
+function fmtTime(ts){
+  try { return new Date(ts).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); }
+  catch(e){ return ""; }
+}
+function fmtDateLabel(dateStr){
+  var now = new Date();
+  var today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  var yest = new Date(now.getTime() - 86400000);
+  var yStr = yest.getFullYear()+"-"+String(yest.getMonth()+1).padStart(2,"0")+"-"+String(yest.getDate()).padStart(2,"0");
+  if(dateStr === today) return "Today (" + dateStr + ")";
+  if(dateStr === yStr) return "Yesterday (" + dateStr + ")";
+  return dateStr;
+}
+function esc(s){
+  return String(s||"").replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; });
+}
+
+function render(entries){
+  var el = document.getElementById("content");
+  if(!entries.length){
+    el.innerHTML = '<div class="empty">No completed rounds logged yet.<br>As soon as Judah finishes a 10-question round on Wi-Fi (or reconnects after playing offline), it will appear here automatically.</div>';
+    return;
+  }
+  entries.sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+  var totalSec = 0, totalScore = 0;
+  var byDay = {};
+  var days = [];
+  for(var i=0;i<entries.length;i++){
+    var e = entries[i];
+    totalSec += (e.seconds || 0);
+    totalScore += (e.score || 0);
+    var d = e.date || "Unknown";
+    if(!byDay[d]){ byDay[d] = []; days.push(d); }
+    byDay[d].push(e);
+  }
+  var avgAll = Math.round(totalScore / entries.length);
+  var html = '<div class="summary">'
+    + '<div class="stat"><div class="val">'+fmtMins(totalSec)+'</div><div class="lbl">Total time</div></div>'
+    + '<div class="stat"><div class="val">'+entries.length+'</div><div class="lbl">Rounds finished</div></div>'
+    + '<div class="stat"><div class="val">'+avgAll+'/100</div><div class="lbl">Average score</div></div>'
+    + '</div>';
+
+  for(var j=0;j<days.length;j++){
+    var day = days[j];
+    var list = byDay[day];
+    var dSec = 0, dScore = 0;
+    for(var k=0;k<list.length;k++){ dSec += (list[k].seconds||0); dScore += (list[k].score||0); }
+    var dAvg = Math.round(dScore / list.length);
+    var rows = "";
+    for(var m=0;m<list.length;m++){
+      var r = list[m];
+      var gLabel = ICONS[r.game] || r.game;
+      var great = (r.score || 0) >= 80;
+      rows += '<div class="row">'
+        + '<div class="row-left">'
+        + '<div class="emoji">'+gLabel.split(" ")[0]+'</div>'
+        + '<div><div class="r-title">'+esc(gLabel.split(" ").slice(1).join(" "))+' — Level '+(r.levelNum||1)+': '+esc(r.levelName)+'</div>'
+        + '<div class="r-sub">'+fmtTime(r.ts)+' · '+(r.correct||0)+'/'+(r.total||10)+' right</div></div>'
+        + '</div>'
+        + '<div class="row-right">'
+        + '<span class="score'+(great?' great':'')+'">'+(r.score||0)+' / 100</span>'
+        + '<div class="dur">'+fmtDur(r.seconds)+'</div>'
+        + '</div></div>';
+    }
+    html += '<div class="day-card">'
+      + '<div class="day-head"><div class="day-title">'+esc(fmtDateLabel(day))+'</div>'
+      + '<div class="day-meta"><b>'+fmtMins(dSec)+'</b> · '+list.length+' round'+(list.length===1?'':'s')+' · avg <b>'+dAvg+'/100</b></div></div>'
+      + rows + '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function load(){
+  var el = document.getElementById("content");
+  el.innerHTML = '<div class="empty">Loading report…</div>';
+  fetch(DB_URL + "?t=" + Date.now())
+    .then(function(r){ return r.json(); })
+    .then(function(obj){
+      var list = [];
+      if(obj && typeof obj === "object"){
+        Object.keys(obj).forEach(function(k){ if(obj[k]) list.push(obj[k]); });
+      }
+      render(list);
+    })
+    .catch(function(){
+      el.innerHTML = '<div class="empty">Could not load remote logs. Check your internet connection and tap Refresh.</div>';
+    });
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+})();
+</script>
+</body>
+</html>
