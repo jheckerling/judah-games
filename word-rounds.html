@@ -192,6 +192,7 @@ data.best = data.best || {};
 data.answered = data.answered || 0;
 data.correct = data.correct || 0;
 data.bestStreak = data.bestStreak || 0;
+data.currentLevel = typeof data.currentLevel === "number" ? data.currentLevel : 0;
 function persist(){ store.save(data); }
 
 /* ---------- word data ---------- */
@@ -445,6 +446,9 @@ var S = {
 };
 
 function startRound(level){
+  level = Math.max(0, Math.min(LEVELS.length-1, level));
+  data.currentLevel = level;
+  persist();
   S.level = level;
   S.qs = [];
   var gens = LEVELS[level].gens;
@@ -498,7 +502,11 @@ function nextQuestion(){
   if(S.idx >= S.qs.length){
     var prev = data.best["L"+S.level] || 0;
     S.newBest = S.score > prev;
-    if(S.newBest){ data.best["L"+S.level] = S.score; persist(); }
+    if(S.newBest){ data.best["L"+S.level] = S.score; }
+    if(S.score >= 80 && S.level < LEVELS.length - 1){
+      data.currentLevel = Math.max(data.currentLevel || 0, S.level + 1);
+    }
+    persist();
     S.screen = "done";
   }
   render();
@@ -518,24 +526,28 @@ function esc(s){
 }
 
 function renderHome(){
+  var cur = Math.max(0, Math.min(LEVELS.length-1, data.currentLevel || 0));
   var rows = "";
   for(var i=0;i<LEVELS.length;i++){
     var b = data.best["L"+i];
-    rows += '<button class="level-btn" data-level="'+i+'">'
+    var isCur = (i === cur);
+    rows += '<button class="level-btn" data-level="'+i+'"'+(isCur ? ' style="border-color:var(--accent);background:#f3f9fb"' : '')+'>'
       + '<div class="num">'+(i+1)+'</div>'
-      + '<div class="info"><div class="name">'+esc(LEVELS[i].name)+'</div>'
+      + '<div class="info"><div class="name">'+esc(LEVELS[i].name)+(isCur ? ' <span style="font-size:11px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle">Current</span>' : '')+'</div>'
       + '<div class="desc">'+esc(LEVELS[i].desc)+'</div></div>'
       + '<div class="best">'+(b ? "best <b>"+b+"</b>" : "not played")+'</div>'
       + '</button>';
   }
   app.innerHTML =
     '<div class="card">'
-    + '<div class="coachline">Pick a level — you can change anytime. I\'ll keep score.</div>'
+    + '<button class="btn wide" id="continuebtn" style="margin-bottom:14px">'+(data.answered > 0 ? 'Continue: Level '+(cur+1)+' — '+esc(LEVELS[cur].name) : 'Start: Level 1 — '+esc(LEVELS[0].name))+' →</button>'
+    + '<div class="coachline">Or pick any level below — your current level locks in for next time.</div>'
     + '<div class="levels">'+rows+'</div>'
     + '<div class="stats"><span>Questions answered: <b>'+data.answered+'</b></span>'
     + '<span>Correct: <b>'+data.correct+'</b></span>'
     + '<span>Best streak: <b>'+data.bestStreak+'</b> 🔥</span></div>'
     + '</div>';
+  document.getElementById("continuebtn").addEventListener("click", function(){ startRound(cur); });
   var btns = app.querySelectorAll(".level-btn");
   for(var j=0;j<btns.length;j++){
     (function(btn){
