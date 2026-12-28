@@ -529,12 +529,16 @@ function startRound(level){
   S.level = level;
   S.qs = [];
   var gens = LEVELS[level].gens;
-  var last = null;
+  var seen = {};
   for(var i=0;i<10;i++){
-    var g, guard = 0;
-    do { g = pick(gens); guard++; } while(g === last && guard < 10);
-    last = g;
-    S.qs.push(g());
+    var q = null;
+    for(var tries=0;tries<30;tries++){
+      var cand = pick(gens)();
+      var key = cand.text || cand.prompt;
+      if(!seen[key]){ q = cand; seen[key] = true; break; }
+    }
+    if(!q) q = pick(gens)();
+    S.qs.push(q);
   }
   S.idx=0; S.attempt=0; S.score=0; S.streak=0;
   S.hintShown=false; S.feedback=null; S.picked=[]; S.newBest=false;
@@ -697,7 +701,7 @@ function renderPlay(){
 
 function renderDone(){
   var pct = S.score;
-  var all10 = S.qs.length > 0 && S.qs.every(function(q){ return q.earned; });
+  var all10 = (pct === 100);
   var canLevelUp = pct >= 80 && S.level < LEVELS.length - 1;
   var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
   var msg = canLevelUp ? "You crushed this level — ready to step up to "+LEVELS[S.level+1].name+"?"

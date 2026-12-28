@@ -320,15 +320,14 @@ function startRound(level){
   S.level = level;
   S.qs = [];
   var gens = LEVELS[level].gens;
-  var last = null;
+  var seen = {};
   for(var i=0;i<10;i++){
     var q = null;
-    for(var tries=0;tries<10;tries++){
+    for(var tries=0;tries<30;tries++){
       var cand = pick(gens)();
-      if(cand.prompt !== last){ q = cand; break; }
+      if(!seen[cand.prompt]){ q = cand; seen[cand.prompt] = true; break; }
     }
     if(!q) q = pick(gens)();
-    last = q.prompt;
     S.qs.push(q);
   }
   S.idx=0; S.attempt=0; S.score=0; S.streak=0;
@@ -498,7 +497,7 @@ function renderPlay(){
 
 function renderDone(){
   var pct = S.score;
-  var all10 = S.qs.length > 0 && S.qs.every(function(q){ return q.earned; });
+  var all10 = (pct === 100);
   var canLevelUp = pct >= 80 && S.level < LEVELS.length - 1;
   var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
   var msg = canLevelUp ? "¡Fantástico! Ready to step up to "+LEVELS[S.level+1].name+"?"
