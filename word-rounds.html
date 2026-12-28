@@ -29,6 +29,14 @@
     padding:28px 16px 48px;
   }
   .wrap{max-width:640px;margin:0 auto}
+  .topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .navlink{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;
+    background:#e2eaee;border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+    transition:border-color .12s ease, color .12s ease;
+  }
+  .navlink:hover{border-color:var(--accent);color:var(--ink)}
   .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
   .brand .owl{font-size:40px;line-height:1}
   .brand h1{font-size:28px;margin:0;letter-spacing:-.02em}
@@ -126,6 +134,10 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="topnav">
+    <a class="navlink" href="./index.html">← All Games</a>
+    <a class="navlink" href="./math-rounds.html">🦊 Math Rounds →</a>
+  </div>
   <div class="brand">
     <div class="owl">🦉</div>
     <div>
