@@ -1,4 +1,4 @@
-var CACHE = 'judah-games-v3';
+var CACHE = 'judah-games-v4';
 var ASSETS = [
   './',
   './index.html',
