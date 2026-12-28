@@ -1,9 +1,10 @@
-var CACHE = 'judah-games-v2';
+var CACHE = 'judah-games-v3';
 var ASSETS = [
   './',
   './index.html',
   './math-rounds.html',
   './word-rounds.html',
+  './celebration.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'

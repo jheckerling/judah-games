@@ -148,6 +148,7 @@
   <div id="app"></div>
 </div>
 
+<script src="./celebration.js"></script>
 <script>
 (function(){
 "use strict";
@@ -602,21 +603,29 @@ function renderPlay(){
 
 function renderDone(){
   var pct = S.score;
+  var all10 = S.qs.length > 0 && S.qs.every(function(q){ return q.earned; });
+  var canLevelUp = pct >= 80 && S.level < LEVELS.length - 1;
   var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
-  var msg = pct >= 85 ? "Incredible — Coach Olive is hooting with pride."
+  var msg = canLevelUp ? "You crushed this level — ready to step up to "+LEVELS[S.level+1].name+"?"
+    : (pct >= 85 ? "Incredible — Coach Olive is hooting with pride."
     : (pct >= 60 ? "Strong round. Your word collection is growing."
     : (pct >= 35 ? "Good hustle — every hint you read makes the next round easier."
-    : "Tough round. That's how learning starts. Try again — I'll go easier on the fancy words. 😉"));
+    : "Tough round. That's how learning starts. Try again — I'll go easier on the fancy words. 😉")));
   app.innerHTML =
     '<div class="card done">'
+    + (all10 && window.sportsCelebrationHTML ? window.sportsCelebrationHTML() : '')
     + (S.newBest ? '<div class="newbest">New personal best!</div>' : '')
     + '<div class="stars">'+stars+'</div>'
-    + '<h2>Round complete</h2>'
+    + '<h2>'+(all10 ? '10 out of 10!' : 'Round complete')+'</h2>'
     + '<div class="score">'+S.score+'<span style="font-size:20px;color:var(--muted);font-weight:600"> / 100</span></div>'
     + '<p class="sub">'+esc(msg)+'</p>'
+    + (canLevelUp ? '<button class="btn wide" id="levelupbtn" style="background:var(--good);margin-bottom:10px">Level up: '+esc(LEVELS[S.level+1].name)+' →</button>' : '')
     + '<div class="row"><button class="btn" id="homebtn2" style="background:#f1ece2;color:var(--ink)">Change level</button>'
     + '<button class="btn" id="againbtn">Play again →</button></div>'
     + '</div>';
+  if(canLevelUp){
+    document.getElementById("levelupbtn").addEventListener("click", function(){ startRound(S.level+1); });
+  }
   document.getElementById("againbtn").addEventListener("click", function(){ startRound(S.level); });
   document.getElementById("homebtn2").addEventListener("click", function(){ S.screen="home"; render(); });
 }
