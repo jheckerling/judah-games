@@ -136,7 +136,10 @@
 <div class="wrap">
   <div class="topnav">
     <a class="navlink" href="./index.html">← All Games</a>
-    <a class="navlink" href="./math-rounds.html">🦊 Math Rounds →</a>
+    <div style="display:flex;gap:8px">
+      <a class="navlink" href="./math-rounds.html">🦊 Math</a>
+      <a class="navlink" href="./spanish-rounds.html">🦜 Spanish</a>
+    </div>
   </div>
   <div class="brand">
     <div class="owl">🦉</div>
@@ -428,11 +431,84 @@ function qGrammar(){
   return makeChoice(g.q, g.opts[g.c], g.opts.filter(function(_,i){return i !== g.c;}), g.hint, g.ex);
 }
 
+var HOMOPHONES = [
+  { s:"She will use her ____ to solve the math puzzle.", a:"mind", opts:["mind","mined","find","fined"], h:"This means your brain/thoughts, not digging in the ground." },
+  { s:"The miners blasted into the hill and ____ for gold.", a:"mined", opts:["mined","mind","find","fined"], h:"Past tense of digging a mine for gold." },
+  { s:"If you drive too fast, you could be ____ a lot of money.", a:"fined", opts:["fined","find","mind","mined"], h:"Charged a penalty/fee for breaking a rule." },
+  { s:"Did Stan ____ his lost lunchbox?", a:"find", opts:["find","fined","mind","mined"], h:"To discover or locate something missing." },
+  { s:"The students hung ____ coats on the hooks.", a:"their", opts:["their","there","they're","theirs"], h:"Shows ownership—the coats belong to them." },
+  { s:"Look over ____ by the ski lift!", a:"there", opts:["there","their","they're","here"], h:"Points to a place (hint: 'there' has 'here' inside it!)." },
+  { s:"____ going to play soccer after school.", a:"They're", opts:["They're","Their","There","They"], h:"Short for 'They are'." },
+  { s:"Please ____ your name at the top of the page.", a:"write", opts:["write","right","ride","wide"], h:"Using a pencil or pen to put words on paper." },
+  { s:"You got every single answer ____!", a:"right", opts:["right","write","white","ride"], h:"Means correct (or the opposite of left)." },
+  { s:"Can you ____ the music from the auditorium?", a:"hear", opts:["hear","here","her","hair"], h:"You do this with your EAR (hint: 'hear' has 'ear' in it!)." },
+  { s:"We saved a ____ of pizza for you.", a:"piece", opts:["piece","peace","peas","pace"], h:"A slice or part of something (like a 'pie'—'piece' starts with 'pie'!)." },
+  { s:"____ backpack is sitting by the door?", a:"Whose", opts:["Whose","Who's","Who","Whom"], h:"Asks who owns the backpack (not 'who is')." }
+];
+var SCHWA_YES = [
+  ["salad","The second 'a' sounds like 'uh/ih' instead of a clear short 'a'."],
+  ["wagon","The 'o' in '-on' sounds like 'uh' (wag-un), not short 'o'."],
+  ["ribbon","The 'o' in '-on' is swallowed into an 'uh' sound (rib-un)."],
+  ["mitten","The 'e' in '-en' is swallowed into an 'ih/uh' sound (mit-n)."],
+  ["gallon","The 'o' in '-on' sounds like 'uh' (gal-un), not short 'o'."],
+  ["lesson","The 'o' in '-on' sounds like 'uh' (les-un), not short 'o'."],
+  ["falcon","The 'o' in '-on' sounds like 'uh' (fal-cun)."],
+  ["cabin","The 'i' in '-in' sounds like a soft 'ih/uh' in an unaccented syllable."],
+  ["pollen","The 'e' in '-en' sounds like 'uh/ih' (pol-un)."]
+];
+var SCHWA_NO = ["catfish","nutshell","punish","relish","exit","limit","public","napkin","backpack"];
+var TEXT_STRUCTURES = [
+  { p:"Polar bears have thick fur to trap heat, a 4-inch layer of blubber under their skin, and webbed paws for swimming on ice.", a:"Description", h:"It lists features and details about one topic (polar bears).", opts:["Description","Compare & Contrast","Sequence","Cause & Effect"] },
+  { p:"Butterflies have thin bodies and rest with their wings upright, while moths have fuzzy bodies and rest with their wings flat.", a:"Compare & Contrast", h:"Look for clue words like 'while' showing how two things are alike or different.", opts:["Compare & Contrast","Description","Problem & Solution","Sequence"] },
+  { p:"First, a caterpillar eats leaves and grows. Next, it forms a chrysalis. Finally, an adult butterfly emerges.", a:"Sequence", h:"Notice the time-order words: First, Next, Finally.", opts:["Sequence","Cause & Effect","Compare & Contrast","Description"] },
+  { p:"Because heavy snow covered the roads overnight, the school buses ran slowly and morning classes started an hour late.", a:"Cause & Effect", h:"'Because' tells you WHY something happened and what happened as a result.", opts:["Cause & Effect","Sequence","Compare & Contrast","Problem & Solution"] },
+  { p:"Arctic ice is very slippery for heavy animals. To solve this, polar bears have tiny bumps and hairs on their paws for grip.", a:"Problem & Solution", h:"It states a difficulty (slippery ice) and how it is fixed (bumps for grip).", opts:["Problem & Solution","Cause & Effect","Sequence","Description"] }
+];
+
+function qHomophone(){
+  var item = pick(HOMOPHONES);
+  var opts = shuffle(item.opts);
+  return {
+    tag:"Sound-Alike Words",
+    prompt:"Choose the right word:\n“"+item.s+"”",
+    options:opts,
+    answerText:item.a,
+    hint:item.h,
+    explain:"The right spelling here is “"+item.a+"”."
+  };
+}
+function qSchwa(){
+  var yes = pick(SCHWA_YES);
+  var nos = shuffle(SCHWA_NO).slice(0,3);
+  var opts = shuffle([yes[0], nos[0], nos[1], nos[2]]);
+  return {
+    tag:"Find the Schwa",
+    prompt:"Which word has a schwa (unexpected “uh”/“ih” vowel sound) in its second syllable?",
+    options:opts,
+    answerText:yes[0],
+    hint:"Say each word out loud. Which second syllable sounds like a lazy “uh” instead of its normal short vowel?",
+    explain:"“"+yes[0]+"” has a schwa! "+yes[1]
+  };
+}
+function qTextStructure(){
+  var item = pick(TEXT_STRUCTURES);
+  var opts = shuffle(item.opts);
+  return {
+    tag:"Spot the Blueprint",
+    prompt:"Which text structure does this passage use?\n“"+item.p+"”",
+    options:opts,
+    answerText:item.a,
+    hint:item.h,
+    explain:"This passage uses "+item.a+". "+item.h
+  };
+}
+
 var LEVELS = [
-  { name:"Same & Opposite", desc:"Grades 2–4 · synonyms and antonyms", gens:[qSynonym,qSynonym,qAntonym] },
+  { name:"Same & Opposite", desc:"Grades 2–4 · synonyms, antonyms & sound-alike words", gens:[qSynonym,qAntonym,qHomophone] },
   { name:"Word Builder", desc:"Grades 3–6 · roots, prefixes and suffixes", gens:[qRootMeaning,qRootMeaning,qRootWhichWord] },
   { name:"Word Wizard", desc:"Grades 4–8 · what words really mean", gens:[qDefinition,qDefinition,qSynonym] },
-  { name:"Grammar Detective", desc:"Grades 3–7 · fix it, name it, own it", gens:[qGrammar] }
+  { name:"Grammar Detective", desc:"Grades 3–7 · fix it, name it, own it", gens:[qGrammar] },
+  { name:"3rd Grade Homework Mix", desc:"Ms. Feldman's class · Sound-alike words, Schwa & Text Structure", gens:[qHomophone,qSchwa,qTextStructure] }
 ];
 
 /* ---------- game state ---------- */

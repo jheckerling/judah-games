@@ -134,7 +134,10 @@
 <div class="wrap">
   <div class="topnav">
     <a class="navlink" href="./index.html">← All Games</a>
-    <a class="navlink" href="./word-rounds.html">🦉 Word Rounds →</a>
+    <div style="display:flex;gap:8px">
+      <a class="navlink" href="./word-rounds.html">🦉 Words</a>
+      <a class="navlink" href="./spanish-rounds.html">🦜 Spanish</a>
+    </div>
   </div>
   <div class="brand">
     <div class="fox">🦊</div>
@@ -414,12 +417,78 @@ function qMultTwoByOne(){
   };
 }
 
+function qTensPlusMore(){
+  var m = pick([3,4,5,6,7,8,9,12]);
+  var target = pick([11,12]);
+  var base = 10 * m;
+  var ans = target * m;
+  return {
+    text: "10 × "+m+" = "+base+".  What is "+target+" × "+m+"?",
+    answerText: String(ans),
+    check: numCheck(ans),
+    hint: "Start with "+base+" (that's 10 groups of "+m+") and add "+(target-10)+" more group"+(target===12?"s":"")+" of "+m+".",
+    explain: target+" × "+m+" = (10 × "+m+") + ("+(target-10)+" × "+m+") = "+base+" + "+((target-10)*m)+" = "+ans
+  };
+}
+function qRoundTen(){
+  var mode = ri(0,2);
+  if(mode === 0){
+    var n = ri(12,98);
+    if(n % 10 === 0) n += 3;
+    var r = Math.round(n/10)*10;
+    return {
+      text: "Round "+n+" to the nearest 10.",
+      answerText: String(r),
+      check: numCheck(r),
+      hint: "Look at the ones digit ("+(n%10)+"). 5 or more rounds up; 4 or less rounds down.",
+      explain: n+" is closer to "+r+" (ones digit is "+(n%10)+")."
+    };
+  }
+  var bench = pick([20,30,40,50,60,70,80,90]);
+  if(mode === 1){
+    var low = bench - 5;
+    return {
+      text: "What is the LOWEST whole number that rounds to "+bench+" (nearest 10)?",
+      answerText: String(low),
+      check: numCheck(low),
+      hint: "What is the halfway point between "+(bench-10)+" and "+bench+"? Halfway always rounds up!",
+      explain: low+" is halfway between "+(bench-10)+" and "+bench+", so it is the lowest number that rounds up to "+bench+"."
+    };
+  }
+  var high = bench + 4;
+  return {
+    text: "What is the HIGHEST whole number that rounds to "+bench+" (nearest 10)?",
+    answerText: String(high),
+    check: numCheck(high),
+    hint: "The halfway point "+(bench+5)+" rounds up to "+(bench+10)+". What is one less than that?",
+    explain: high+" is just below the halfway point "+(bench+5)+", so it rounds down to "+bench+"."
+  };
+}
+function qRoundHundredEst(){
+  var pairs = [
+    ["fiction books","nonfiction books","library"],
+    ["red apples","green apples","orchard"],
+    ["skiers","snowboarders","mountain"],
+    ["oak trees","maple trees","park"]
+  ];
+  var p = pick(pairs);
+  var a = ri(115,489), b = ri(115,489);
+  var ra = Math.round(a/100)*100, rb = Math.round(b/100)*100;
+  return {
+    text: "A "+p[2]+" has "+a+" "+p[0]+" and "+b+" "+p[1]+". Round each to the nearest 100 to estimate the total.",
+    answerText: String(ra+rb),
+    check: numCheck(ra+rb),
+    hint: "First round "+a+" to the nearest 100 ("+ra+"), then round "+b+" to the nearest 100 ("+rb+"), then add them.",
+    explain: a+" rounds to "+ra+" and "+b+" rounds to "+rb+". "+ra+" + "+rb+" = "+(ra+rb)+"."
+  };
+}
+
 var LEVELS = [
   { name:"Easy Add & Subtract", desc:"Numbers up to 20", gens:[qAddSmall,qAddSmall,qSubSmall,qSubSmall] },
   { name:"2-Digit Add & Subtract", desc:"Numbers up to 100", gens:[qAddBig,qSub] },
-  { name:"Easy Multiply & Divide", desc:"2s, 3s, 4s, 5s & 10s tables", gens:[qMultEasy,qMultEasy,qDivEasy,qAddBig,qSub] },
-  { name:"Full Multiply & Divide", desc:"Times tables up to 12×12 & 3-digit add/sub", gens:[qMult,qMult,qDiv,qBigAdd,qBigSub] },
-  { name:"Harder Arithmetic", desc:"2-digit × 1-digit, big add/sub & division", gens:[qMultTwoByOne,qMultTwoByOne,qDiv,qBigAdd,qBigSub] },
+  { name:"Easy Multiply, Divide & Tens+More", desc:"2s–5s & 10s tables + 10× strategy", gens:[qMultEasy,qDivEasy,qTensPlusMore,qAddBig,qSub] },
+  { name:"Rounding, 3-Digit & Times Tables", desc:"Nearest 10 & 100, estimates & 12×12", gens:[qRoundTen,qRoundHundredEst,qMult,qDiv,qBigSub] },
+  { name:"Harder Arithmetic", desc:"2-digit × 1-digit, big add/sub & division", gens:[qMultTwoByOne,qTensPlusMore,qDiv,qBigAdd,qBigSub] },
   { name:"Fractions & Pre-Algebra", desc:"Challenge tier · fractions, negatives & solve for x", gens:[qFracAdd,qSimplify,qDecimal,qNegative,qSolveOne,qOrderOps,qPercent] }
 ];
 

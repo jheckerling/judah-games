@@ -15,6 +15,7 @@
     --line:#e7e0d4;
     --orange:#e8632b;
     --teal:#0e7c86;
+    --green:#1a8a5f;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -36,6 +37,7 @@
   }
   .g:hover{transform:translateY(-2px);border-color:var(--orange)}
   .g.teal:hover{border-color:var(--teal)}
+  .g.green:hover{border-color:var(--green)}
   .g .emoji{font-size:44px;line-height:1}
   .g .info{flex:1}
   .g .name{font-weight:700;font-size:19px}
@@ -65,13 +67,20 @@
       <div class="emoji">🦉</div>
       <div class="info">
         <div class="name">Word Rounds</div>
-        <div class="desc">Synonyms, word roots, definitions, grammar detective — Coach Olive keeps score.</div>
+        <div class="desc">Synonyms, word roots, schwa, sound-alike words &amp; text structure — Coach Olive keeps score.</div>
+      </div>
+      <div class="go">→</div>
+    </a>
+    <a class="g green" href="./spanish-rounds.html">
+      <div class="emoji">🦜</div>
+      <div class="info">
+        <div class="name">Spanish Rounds</div>
+        <div class="desc">Greetings, numbers, colors, animals, sports &amp; phrases — Coach Paco keeps score.</div>
       </div>
       <div class="go">→</div>
     </a>
   </div>
   <p class="note">On iPad: open this page in Safari, tap Share, then “Add to Home Screen.”<br>After the first open, the games work with no internet at all — perfect for the ride to the mountain.</p>
-  <a class="back" href="./index.html">↺ back to menu (in-game link)</a>
 </div>
 <script>
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) {

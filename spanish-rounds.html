@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spanish Rounds — Coach Paco</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --bg:#faf6ef;
+    --card:#ffffff;
+    --ink:#2b2540;
+    --muted:#7a7390;
+    --line:#e8e2d8;
+    --accent:#1a8a5f;
+    --accent-soft:#e7f6ef;
+    --good:#1f9d55;
+    --good-soft:#e8f8ef;
+    --bad:#d9534f;
+    --bad-soft:#fdeceb;
+    --gold:#f0a81f;
+    --shadow:0 10px 30px rgba(30,60,45,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 16px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .navlink{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;
+    background:#e7f1ec;border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+    transition:border-color .12s ease, color .12s ease;
+  }
+  .navlink:hover{border-color:var(--accent);color:var(--ink)}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .brand .parrot{font-size:40px;line-height:1}
+  .brand h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .tag{color:var(--muted);font-size:15px;margin:2px 0 22px 52px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:26px 24px;box-shadow:var(--shadow);
+  }
+  .coachline{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .levels{display:grid;gap:12px}
+  .level-btn{
+    display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+    background:#fcfbf9;border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;cursor:pointer;font:inherit;color:inherit;
+    transition:transform .08s ease, border-color .12s ease, background .12s ease;
+  }
+  .level-btn:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+  .level-btn .num{
+    width:36px;height:36px;border-radius:10px;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:16px;flex:none;
+  }
+  .level-btn .info{flex:1}
+  .level-btn .name{font-weight:700;font-size:17px}
+  .level-btn .desc{color:var(--muted);font-size:13px;margin-top:2px}
+  .level-btn .best{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+  .level-btn .best b{color:var(--ink)}
+  .stats{
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    font-size:13px;color:var(--muted);
+  }
+  .stats b{color:var(--ink)}
+
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+  .dots{display:flex;gap:6px;flex:1}
+  .dot{height:8px;flex:1;border-radius:99px;background:#ece7de;transition:background .2s ease}
+  .dot.on{background:var(--accent)}
+  .dot.ok{background:var(--good)}
+  .dot.miss{background:var(--bad)}
+  .hud-right{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;white-space:nowrap}
+  .streak{color:var(--gold)}
+  .quit{
+    background:none;border:none;color:var(--muted);font:inherit;font-size:13px;
+    cursor:pointer;padding:4px 8px;border-radius:8px;
+  }
+  .quit:hover{background:#f1ece2;color:var(--ink)}
+
+  .qtag{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  .qprompt{font-size:21px;font-weight:700;line-height:1.35;margin:4px 0 18px;white-space:pre-line}
+  .choices{display:grid;gap:10px}
+  .choice{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:#fcfbf9;border:1.5px solid var(--line);border-radius:14px;
+    padding:14px 16px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    cursor:pointer;transition:border-color .12s ease, background .12s ease, transform .06s ease;
+  }
+  .choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .choice:active:not(:disabled){transform:scale(.99)}
+  .choice .letter{
+    width:28px;height:28px;border-radius:8px;background:#efeae0;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;
+  }
+  .choice.right{border-color:var(--good);background:var(--good-soft);color:#146838}
+  .choice.right .letter{background:var(--good);color:#fff}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-soft);color:#9e2a28;opacity:.72}
+  .choice.wrong .letter{background:var(--bad);color:#fff}
+  .choice:disabled{cursor:default}
+
+  .btn{
+    background:var(--accent);color:#fff;border:none;border-radius:12px;
+    padding:13px 20px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;
+    transition:filter .12s ease, transform .06s ease;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:scale(.98)}
+  .btn.wide{width:100%}
+  .hint-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+  .hint-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;
+  }
+  .hint-btn:hover{border-color:var(--accent);color:var(--ink)}
+  .hint-box{
+    margin-top:14px;padding:12px 14px;border-radius:12px;
+    background:#fff9ea;border:1px solid #f4dea6;font-size:14px;line-height:1.45;
+  }
+  .fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.45}
+  .fb.good{background:var(--good-soft);border:1px solid #bfe8cf;color:#146838}
+  .fb.bad{background:var(--bad-soft);border:1px solid #f3c1bf;color:#9e2a28}
+  .fb .why{color:var(--ink);margin-top:6px;font-size:14px}
+  .fb .next-wrap{margin-top:14px}
+
+  .done{text-align:center;padding:10px 6px}
+  .done .stars{font-size:44px;letter-spacing:4px;margin-bottom:6px}
+  .done h2{font-size:26px;margin:4px 0}
+  .done .score{font-size:42px;font-weight:800;color:var(--accent);margin:10px 0}
+  .done .sub{color:var(--muted);font-size:15px;margin-bottom:22px;line-height:1.45}
+  .done .row{display:flex;gap:10px}
+  .done .row .btn{flex:1}
+  .newbest{
+    display:inline-block;background:#fff4d6;color:#9a6700;border:1px solid #f3d78a;
+    padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <a class="navlink" href="./index.html">← All Games</a>
+    <div style="display:flex;gap:8px">
+      <a class="navlink" href="./math-rounds.html">🦊 Math</a>
+      <a class="navlink" href="./word-rounds.html">🦉 Words</a>
+    </div>
+  </div>
+  <div class="brand">
+    <div class="parrot">🦜</div>
+    <h1>Spanish Rounds</h1>
+  </div>
+  <p class="tag">Ten questions. Hints always free. Coach Paco keeps score.</p>
+  <div id="app"></div>
+</div>
+
+<script src="./celebration.js"></script>
+<script>
+(function(){
+"use strict";
+
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+var store = (function(){
+  var KEY = "spanish-rounds-v1";
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; }
+  }
+  function save(d){
+    try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){}
+  }
+  return { load: load, save: save };
+})();
+
+var data = store.load();
+data.best = data.best || {};
+data.answered = data.answered || 0;
+data.correct = data.correct || 0;
+data.bestStreak = data.bestStreak || 0;
+data.currentLevel = typeof data.currentLevel === "number" ? data.currentLevel : 0;
+function persist(){ store.save(data); }
+
+var VOCAB = {
+  greetings: [
+    ["hola","hello","Sounds like 'oh-la' — you wave and say it when you meet someone!"],
+    ["adiós","goodbye","What you say when you leave."],
+    ["por favor","please","Polite words when asking for something."],
+    ["gracias","thank you","What you say when someone helps you."],
+    ["buenos días","good morning","'Días' means days — said in the morning!"],
+    ["buenas noches","good night","'Noches' sounds like 'night' — said at bedtime."],
+    ["lo siento","I'm sorry","What you say if you bump into someone by accident."],
+    ["de nada","you're welcome","Literally 'of nothing' — the reply to gracias!"],
+    ["sí","yes","The opposite of no!"],
+    ["amigo","friend","A buddy or pal."]
+  ],
+  numbersColors: [
+    ["uno","one (1)","First number when counting."],
+    ["tres","three (3)","Sounds like 'tri' in triangle!"],
+    ["cinco","five (5)","Like Cinco de Mayo — May 5th!"],
+    ["ocho","eight (8)","After siete (7), before nueve (9)."],
+    ["diez","ten (10)","How many questions are in a round!"],
+    ["veinte","twenty (20)","Twice diez (10)."],
+    ["rojo","red","Color of a fire truck or stop sign."],
+    ["azul","blue","Color of the sky on a sunny day."],
+    ["verde","green","Color of grass and summer leaves."],
+    ["amarillo","yellow","Color of a banana or the sun."],
+    ["blanco","white","Color of fresh snow."],
+    ["negro","black","Color of a starry night sky."]
+  ],
+  animalsFood: [
+    ["el perro","the dog","A furry pet that barks."],
+    ["el gato","the cat","A furry pet that purrs and meows."],
+    ["el oso","the bear","A big forest or arctic animal!"],
+    ["el pez","the fish","Swims underwater with fins."],
+    ["el pájaro","the bird","Has wings and feathers."],
+    ["el agua","the water","What you drink when you're thirsty."],
+    ["la manzana","the apple","A crunchy red or green fruit."],
+    ["el pan","the bread","Used to make toast or a sandwich."],
+    ["la leche","the milk","White drink poured over cereal."],
+    ["el queso","the cheese","Yellow or white — goes great on pizza!"]
+  ],
+  familySports: [
+    ["la familia","the family","Looks almost like the English word!"],
+    ["el hermano","the brother","A boy sibling."],
+    ["la hermana","the sister","A girl sibling."],
+    ["la escuela","the school","Where Ms. Feldman teaches!"],
+    ["el libro","the book","Looks like 'library' — something you read."],
+    ["el fútbol","soccer","Played with a ball and goals — no hands!"],
+    ["el baloncesto","basketball","Played on a court with a hoop."],
+    ["el béisbol","baseball","Played with a bat, glove, and bases."],
+    ["la nieve","the snow","Cold white stuff on the ski mountain!"],
+    ["la montaña","the mountain","Where you go skiing!"]
+  ],
+  phrases: [
+    ["¿Cómo estás?","How are you?","A friendly question after saying hola."],
+    ["Estoy bien","I am good","What you answer when someone asks ¿Cómo estás?"],
+    ["Me gusta","I like it","Say this about your favorite sport or food!"],
+    ["No me gusta","I don't like it","Add 'no' in front of 'me gusta'."],
+    ["Tengo hambre","I am hungry","Time for a snack!"],
+    ["Tengo sed","I am thirsty","Time for some agua!"],
+    ["Quiero jugar","I want to play","'Jugar' means to play!"],
+    ["¿Dónde está?","Where is it?","Useful when you lost your backpack!"],
+    ["Mucho gusto","Nice to meet you","Said when meeting someone new."],
+    ["¡Buen trabajo!","Good job!","What Coach Paco says when you get 10/10!"]
+  ]
+};
+
+function makeVocabQ(list, tag, toEnglish){
+  var item = pick(list);
+  var others = shuffle(list.filter(function(x){ return x[0] !== item[0]; })).slice(0,3);
+  if(toEnglish){
+    var opts = shuffle([item[1], others[0][1], others[1][1], others[2][1]]);
+    return {
+      tag: tag,
+      prompt: "What does “"+item[0]+"” mean in English?",
+      options: opts,
+      answerText: item[1],
+      hint: item[2],
+      explain: "“"+item[0]+"” means “"+item[1]+"”."
+    };
+  }
+  var opts2 = shuffle([item[0], others[0][0], others[1][0], others[2][0]]);
+  return {
+    tag: tag,
+    prompt: "How do you say “"+item[1]+"” in Spanish?",
+    options: opts2,
+    answerText: item[0],
+    hint: item[2],
+    explain: "“"+item[1]+"” in Spanish is “"+item[0]+"”."
+  };
+}
+
+function qGreet(){ return makeVocabQ(VOCAB.greetings, "Greetings", ri(0,1)===0); }
+function qNumColor(){ return makeVocabQ(VOCAB.numbersColors, "Numbers & Colors", ri(0,1)===0); }
+function qAnimalFood(){ return makeVocabQ(VOCAB.animalsFood, "Animals & Food", ri(0,1)===0); }
+function qFamSports(){ return makeVocabQ(VOCAB.familySports, "Family & Sports", ri(0,1)===0); }
+function qPhrases(){ return makeVocabQ(VOCAB.phrases, "Everyday Phrases", ri(0,1)===0); }
+
+var LEVELS = [
+  { name:"Greetings & Basics", desc:"Hola, gracias, por favor & friendly words", gens:[qGreet] },
+  { name:"Numbers & Colors", desc:"Count to 20 and name colors", gens:[qNumColor] },
+  { name:"Animals & Food", desc:"Pets, wild animals & snacks", gens:[qAnimalFood] },
+  { name:"Family, School & Sports", desc:"Soccer, snow, books & family", gens:[qFamSports] },
+  { name:"Everyday Sentences", desc:"Put phrases together like a pro", gens:[qPhrases, qFamSports] }
+];
+
+var PRAISE = ["¡Excelente!","¡Muy bien!","¡Fantástico!","¡Eso es!","¡Brillante!","¡Buen trabajo!"];
+var OOPS = ["Casi — try again with this hint 👇","Not quite! Here's a clue 👇","Good try — check this hint 👇"];
+
+var S = {
+  screen:"home", level:0, qs:[], idx:0, attempt:0,
+  score:0, streak:0, hintShown:false, feedback:null, picked:[], newBest:false
+};
+
+function startRound(level){
+  level = Math.max(0, Math.min(LEVELS.length-1, level));
+  data.currentLevel = level;
+  persist();
+  S.level = level;
+  S.qs = [];
+  var gens = LEVELS[level].gens;
+  var last = null;
+  for(var i=0;i<10;i++){
+    var q = null;
+    for(var tries=0;tries<10;tries++){
+      var cand = pick(gens)();
+      if(cand.prompt !== last){ q = cand; break; }
+    }
+    if(!q) q = pick(gens)();
+    last = q.prompt;
+    S.qs.push(q);
+  }
+  S.idx=0; S.attempt=0; S.score=0; S.streak=0;
+  S.hintShown=false; S.feedback=null; S.picked=[]; S.newBest=false;
+  S.screen="play";
+  render();
+}
+
+function choose(idx){
+  if(S.feedback && (S.feedback.kind==="good" || S.feedback.reveal)) return;
+  var q = S.qs[S.idx];
+  var chosen = q.options[idx];
+  if(chosen === q.answerText){
+    var pts = (S.attempt === 0 && !S.hintShown) ? 10 : 5;
+    S.score += pts;
+    S.streak++;
+    if(S.streak > data.bestStreak){ data.bestStreak = S.streak; }
+    data.answered++; data.correct++;
+    persist();
+    q.earned = true;
+    S.feedback = { kind:"good", text: pick(PRAISE)+" +"+pts+" points", correctIdx: idx };
+    render();
+  }else{
+    S.attempt++;
+    S.picked.push(idx);
+    if(S.attempt >= 2){
+      data.answered++; persist();
+      S.streak = 0;
+      S.feedback = {
+        kind:"bad",
+        text:"The answer was “"+q.answerText+"”.",
+        why:q.explain,
+        reveal:true,
+        correctIdx: q.options.indexOf(q.answerText)
+      };
+      render();
+    }else{
+      S.feedback = { kind:"bad", text: pick(OOPS), why: q.hint };
+      S.hintShown = true;
+      render();
+    }
+  }
+}
+
+function nextQuestion(){
+  S.idx++;
+  S.attempt = 0; S.hintShown = false; S.feedback = null; S.picked = [];
+  if(S.idx >= S.qs.length){
+    var prev = data.best["L"+S.level] || 0;
+    S.newBest = S.score > prev;
+    if(S.newBest){ data.best["L"+S.level] = S.score; }
+    if(S.score >= 80 && S.level < LEVELS.length - 1){
+      data.currentLevel = Math.max(data.currentLevel || 0, S.level + 1);
+    }
+    persist();
+    S.screen = "done";
+  }
+  render();
+}
+
+var app = document.getElementById("app");
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+  });
+}
+
+function renderHome(){
+  var cur = Math.max(0, Math.min(LEVELS.length-1, data.currentLevel || 0));
+  var rows = "";
+  for(var i=0;i<LEVELS.length;i++){
+    var b = data.best["L"+i];
+    var isCur = (i === cur);
+    rows += '<button class="level-btn" data-level="'+i+'"'+(isCur ? ' style="border-color:var(--accent);background:#effaf4"' : '')+'>'
+      + '<div class="num">'+(i+1)+'</div>'
+      + '<div class="info"><div class="name">'+esc(LEVELS[i].name)+(isCur ? ' <span style="font-size:11px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle">Current</span>' : '')+'</div>'
+      + '<div class="desc">'+esc(LEVELS[i].desc)+'</div></div>'
+      + '<div class="best">'+(b ? "best <b>"+b+"</b>" : "not played")+'</div>'
+      + '</button>';
+  }
+  app.innerHTML =
+    '<div class="card">'
+    + '<button class="btn wide" id="continuebtn" style="margin-bottom:14px">'+(data.answered > 0 ? 'Continue: Level '+(cur+1)+' — '+esc(LEVELS[cur].name) : 'Start: Level 1 — '+esc(LEVELS[0].name))+' →</button>'
+    + '<div class="coachline">Or pick any level below — your current level locks in for next time.</div>'
+    + '<div class="levels">'+rows+'</div>'
+    + '<div class="stats"><span>Questions answered: <b>'+data.answered+'</b></span>'
+    + '<span>Correct: <b>'+data.correct+'</b></span>'
+    + '<span>Best streak: <b>'+data.bestStreak+'</b> 🔥</span></div>'
+    + '</div>';
+  document.getElementById("continuebtn").addEventListener("click", function(){ startRound(cur); });
+  var btns = app.querySelectorAll(".level-btn");
+  for(var j=0;j<btns.length;j++){
+    (function(btn){
+      btn.addEventListener("click", function(){ startRound(parseInt(btn.getAttribute("data-level"),10)); });
+    })(btns[j]);
+  }
+}
+
+function renderPlay(){
+  var q = S.qs[S.idx];
+  var dots = "";
+  for(var i=0;i<S.qs.length;i++){
+    var cls = "dot";
+    if(i < S.idx) cls += (S.qs[i].earned ? " ok" : " miss");
+    else if(i === S.idx) cls += " on";
+    dots += '<div class="'+cls+'"></div>';
+  }
+  var resolved = S.feedback && (S.feedback.kind==="good" || S.feedback.reveal);
+  var letters = ["A","B","C","D"];
+  var ch = "";
+  for(var k=0;k<q.options.length;k++){
+    var ccls = "choice";
+    var dis = false;
+    if(resolved){
+      dis = true;
+      if(k === S.feedback.correctIdx) ccls += " right";
+      else if(S.picked.indexOf(k) >= 0) ccls += " wrong";
+    }else if(S.picked.indexOf(k) >= 0){
+      dis = true; ccls += " wrong";
+    }
+    ch += '<button class="'+ccls+'" data-idx="'+k+'"'+(dis?" disabled":"")+'>'
+      + '<span class="letter">'+letters[k]+'</span>'
+      + '<span>'+esc(q.options[k])+'</span></button>';
+  }
+  var hintHtml = "";
+  if(S.hintShown && !resolved && (!S.feedback || !S.feedback.why)){
+    hintHtml = '<div class="hint-box">💡 <b>Hint:</b> '+esc(q.hint)+'</div>';
+  }
+  var fbHtml = "";
+  if(S.feedback){
+    fbHtml = '<div class="fb '+S.feedback.kind+'">'
+      + '<div><b>'+esc(S.feedback.text)+'</b></div>'
+      + (S.feedback.why ? '<div class="why">'+esc(S.feedback.why)+'</div>' : '')
+      + (resolved ? '<div class="next-wrap"><button class="btn wide" id="nextbtn">'+(S.idx===S.qs.length-1?'See results →':'Next question →')+'</button></div>' : '')
+      + '</div>';
+  }
+  app.innerHTML =
+    '<div class="card">'
+    + '<div class="hud"><div class="dots">'+dots+'</div>'
+    + '<div class="hud-right">'
+    + (S.streak >= 2 ? '<span class="streak">🔥 '+S.streak+'</span>' : '')
+    + '<span>'+S.score+' pts</span>'
+    + '<button class="quit" id="quitbtn">Quit</button></div></div>'
+    + '<div class="qtag">'+esc(q.tag)+' · Question '+(S.idx+1)+' of '+S.qs.length+'</div>'
+    + '<div class="qprompt">'+esc(q.prompt)+'</div>'
+    + '<div class="choices">'+ch+'</div>'
+    + (!resolved ? '<div class="hint-row"><span></span><button class="hint-btn" id="hintbtn">💡 Show hint (free)</button></div>' : '')
+    + hintHtml + fbHtml
+    + '</div>';
+
+  document.getElementById("quitbtn").addEventListener("click", function(){ S.screen="home"; render(); });
+  if(!resolved){
+    var cbs = app.querySelectorAll(".choice");
+    for(var m=0;m<cbs.length;m++){
+      (function(b){ b.addEventListener("click", function(){ choose(parseInt(b.getAttribute("data-idx"),10)); }); })(cbs[m]);
+    }
+    document.getElementById("hintbtn").addEventListener("click", function(){ S.hintShown = true; render(); });
+  }else{
+    document.getElementById("nextbtn").addEventListener("click", nextQuestion);
+  }
+}
+
+function renderDone(){
+  var pct = S.score;
+  var all10 = S.qs.length > 0 && S.qs.every(function(q){ return q.earned; });
+  var canLevelUp = pct >= 80 && S.level < LEVELS.length - 1;
+  var stars = pct >= 85 ? "⭐⭐⭐" : (pct >= 60 ? "⭐⭐" : (pct >= 35 ? "⭐" : ""));
+  var msg = canLevelUp ? "¡Fantástico! Ready to step up to "+LEVELS[S.level+1].name+"?"
+    : (pct >= 85 ? "¡Increíble! Coach Paco is doing a victory flap."
+    : (pct >= 60 ? "Strong round! Your Spanish is growing fast."
+    : (pct >= 35 ? "Good hustle — every hint helps the words stick."
+    : "Tough round. Try again — you've got this!")));
+  app.innerHTML =
+    '<div class="card done">'
+    + (all10 && window.sportsCelebrationHTML ? window.sportsCelebrationHTML() : '')
+    + (S.newBest ? '<div class="newbest">New personal best!</div><br>' : '')
+    + '<div class="stars">'+stars+'</div>'
+    + '<h2>'+(all10 ? '10 out of 10!' : 'Round complete')+'</h2>'
+    + '<div class="score">'+S.score+'<span style="font-size:20px;color:var(--muted);font-weight:600"> / 100</span></div>'
+    + '<p class="sub">'+esc(msg)+'</p>'
+    + (canLevelUp ? '<button class="btn wide" id="levelupbtn" style="background:var(--good);margin-bottom:10px">Level up: '+esc(LEVELS[S.level+1].name)+' →</button>' : '')
+    + '<div class="row"><button class="btn" id="homebtn2" style="background:#f1ece2;color:var(--ink)">Change level</button>'
+    + '<button class="btn" id="againbtn">Play again →</button></div>'
+    + '</div>';
+  if(canLevelUp){
+    document.getElementById("levelupbtn").addEventListener("click", function(){ startRound(S.level+1); });
+  }
+  document.getElementById("againbtn").addEventListener("click", function(){ startRound(S.level); });
+  document.getElementById("homebtn2").addEventListener("click", function(){ S.screen="home"; render(); });
+}
+
+function render(){
+  if(S.screen==="home") renderHome();
+  else if(S.screen==="play") renderPlay();
+  else renderDone();
+}
+render();
+})();
+</script>
+</body>
+</html>
