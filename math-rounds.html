@@ -127,7 +127,24 @@
     font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
   .quit{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;
     cursor:pointer;margin-top:16px;text-decoration:underline}
-  @media (max-width:480px){ .qtext{font-size:34px} }
+  .play-grid{display:grid;grid-template-columns:1fr 196px;gap:18px;align-items:start}
+  .keypad{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    background:#faf6ef;border:1px solid var(--line);border-radius:14px;padding:10px;
+  }
+  .kp-btn{
+    font:inherit;font-weight:700;font-size:18px;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 0;cursor:pointer;color:var(--ink);
+    transition:background .1s ease, border-color .1s ease, transform .05s ease;
+  }
+  .kp-btn:hover{border-color:var(--accent);background:#fff7f2}
+  .kp-btn:active{transform:scale(.96)}
+  .kp-btn.fn{background:#f1ece2;font-size:15px}
+  @media (max-width:560px){
+    .play-grid{grid-template-columns:1fr}
+    .qtext{font-size:34px}
+  }
 </style>
 </head>
 <body>
@@ -640,6 +657,8 @@ function renderPlay(){
     '<div class="card">'
     + '<div class="progress">'+dots+'</div>'
     + '<div class="coachline">Question '+(S.idx+1)+' of 10 · '+esc(LEVELS[S.level].name)+'</div>'
+    + '<div class="play-grid">'
+    + '<div class="play-main">'
     + '<div class="qtext">'+esc(q.text)+' = ?</div>'
     + '<div class="answer-row">'
     + (waitingNext
@@ -652,22 +671,41 @@ function renderPlay(){
     + (S.hintShown && !(S.feedback && S.feedback.reveal) ?
         '<div class="hintbox"><b>Hint</b>'+esc(q.hint)+'</div>' : "")
     + fb
+    + '</div>'
+    + '<div class="keypad" aria-label="Number keypad">'
+    + ['1','2','3','4','5','6','7','8','9','-','0','.','/','⌫','C'].map(function(k){
+        var cls = 'kp-btn' + (k==='⌫'||k==='C' ? ' fn' : '');
+        return '<button type="button" tabindex="-1" class="'+cls+'" data-kp="'+k+'">'+k+'</button>';
+      }).join('')
+    + '</div>'
+    + '</div>'
     + '<div class="meta"><span>Score: <b>'+S.score+'</b></span>'
     + '<span class="streak">Streak: <b>'+S.streak+'</b> '+(S.streak>=3?"🔥":"")+'</span></div>'
     + '<button class="quit" id="homebtn">← leave round</button>'
     + '</div>';
 
   if(waitingNext){
-    document.getElementById("nextbtn").addEventListener("click", nextQuestion);
+    var nb = document.getElementById("nextbtn");
+    nb.addEventListener("click", nextQuestion);
+    nb.focus();
   }else{
     var input = document.getElementById("ans");
     input.focus();
-    input.addEventListener("keydown", function(e){
-      if(e.key === "Enter"){ submitAnswer(input.value); }
-    });
     document.getElementById("checkbtn").addEventListener("click", function(){ submitAnswer(input.value); });
     var hb = document.getElementById("hintbtn");
     if(hb){ hb.addEventListener("click", function(){ S.hintShown = true; render(); }); }
+    var kps = app.querySelectorAll(".kp-btn");
+    for(var k=0;k<kps.length;k++){
+      (function(btn){
+        btn.addEventListener("click", function(){
+          var v = btn.getAttribute("data-kp");
+          if(v === "⌫") input.value = input.value.slice(0,-1);
+          else if(v === "C") input.value = "";
+          else input.value += v;
+          input.focus();
+        });
+      })(kps[k]);
+    }
   }
   document.getElementById("homebtn").addEventListener("click", function(){ S.screen="home"; render(); });
 }
@@ -722,6 +760,18 @@ window.__MR = { state: S, startRound: startRound, data: data, LEVELS: LEVELS };
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) {
   try { navigator.serviceWorker.register('./sw.js'); } catch(e){}
 }
+
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter" || S.screen !== "play") return;
+  e.preventDefault();
+  var waitingNext = S.feedback && (S.feedback.kind === "good" || S.feedback.reveal);
+  if(waitingNext){
+    nextQuestion();
+  }else{
+    var inp = document.getElementById("ans");
+    if(inp) submitAnswer(inp.value);
+  }
+});
 
 render();
 })();
