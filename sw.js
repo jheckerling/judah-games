@@ -1,4 +1,4 @@
-var CACHE = 'judah-games-v8';
+var CACHE = 'judah-games-v9';
 var ASSETS = [
   './',
   './index.html',
@@ -29,9 +29,17 @@ self.addEventListener('activate', function(e){
 });
 
 self.addEventListener('fetch', function(e){
+  if(e.request.method !== 'GET') return;
+  if(e.request.url.indexOf('firebaseio.com') !== -1) return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(function(r){
-      return r || fetch(e.request);
+    fetch(e.request).then(function(res){
+      if(res && res.ok){
+        var copy = res.clone();
+        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+      }
+      return res;
+    }).catch(function(){
+      return caches.match(e.request, { ignoreSearch: true });
     })
   );
 });
