@@ -1,10 +1,12 @@
-var CACHE = 'judah-games-v11';
+var CACHE = 'judah-games-v12';
 var ASSETS = [
   './',
   './index.html',
   './math-rounds.html',
   './word-rounds.html',
   './spanish-rounds.html',
+  './deals.html',
+  './deals-engine.js',
   './celebration.js',
   './tracker.js',
   './manifest.webmanifest',

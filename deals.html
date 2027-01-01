@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Judah’s Deals &amp; Credit</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --bg:#f7f3ec;--card:#fff;--ink:#2b2540;--muted:#7a7390;--line:#e7e0d4;
+    --accent:#e8632b;--good:#1f9d55;--good-soft:#e8f8ef;--teal:#0e7c86;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI", Ubuntu, Roboto, "Helvetica Neue", -apple-system, sans-serif;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  .topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .navlink{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    color:var(--muted);text-decoration:none;background:#efe9de;border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;cursor:pointer;
+  }
+  .navlink:hover{border-color:var(--accent);color:var(--ink)}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(60,45,20,.06);
+  }
+  .bal-card{text-align:center;background:linear-gradient(135deg,#fff,#fff9f2)}
+  .bal-lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .bal-val{font-size:48px;font-weight:800;color:var(--good);margin:4px 0}
+  .bal-sub{font-size:13px;color:var(--muted)}
+  .deal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .deal-title{font-size:18px;font-weight:800}
+  .deal-prize{
+    background:#fff4d6;color:#9a6700;border:1px solid #f3d78a;
+    font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;
+  }
+  .bar-bg{height:12px;background:#efeae0;border-radius:999px;overflow:hidden;margin:10px 0}
+  .bar-fill{height:100%;background:var(--good);border-radius:999px;transition:width .3s ease}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 8px}
+  .step{
+    border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;
+    background:#fcfbf9;
+  }
+  .step.done{border-color:var(--good);background:var(--good-soft);color:#146838}
+  .step.next{border-color:var(--accent);background:#fff7f2}
+  .step .amt{font-weight:800;font-size:17px}
+  .step .day{font-size:11px;color:var(--muted);margin-top:2px}
+  .step.done .day{color:#146838}
+  .today-pill{
+    display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+    padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;
+    background:#f3efe7;color:var(--ink);
+  }
+  .today-pill.ok{background:var(--good-soft);color:#146838}
+  .hist-row{
+    display:flex;justify-content:space-between;font-size:14px;padding:8px 0;
+    border-bottom:1px dashed #efe9de;
+  }
+  .hist-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <a class="navlink" href="./index.html">← All Games</a>
+    <button class="navlink" id="refreshBtn">↻ Refresh</button>
+  </div>
+  <h1>Judah’s Deals &amp; Credit 🏆</h1>
+  <p class="sub">Keep your streaks alive to earn store credit!</p>
+  <div id="app"><div class="card">Loading your streaks…</div></div>
+</div>
+<script src="./deals-engine.js"></script>
+<script>
+(function(){
+"use strict";
+function esc(s){
+  return String(s||"").replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; });
+}
+function render(st){
+  var medPct = Math.round((st.medStreak / 14) * 100);
+  var gameMins = Math.floor(st.todayGameSec / 60);
+  var gameRem = st.todayGameSec % 60;
+  var gameTxt = gameMins + "m " + (gameRem < 10 ? "0" : "") + gameRem + "s / 30m";
+  var stepsHtml = "";
+  var amts = [1,2,4,8,16];
+  for(var i=0;i<5;i++){
+    var cls = "step" + (i < st.hwStreak ? " done" : (i === st.hwStreak ? " next" : ""));
+    stepsHtml += '<div class="'+cls+'"><div class="amt">$'+amts[i]+'</div><div class="day">Day '+(i+1)+(i<st.hwStreak?' ✓':'')+'</div></div>';
+  }
+  var spendHtml = "";
+  if(st.spends.length){
+    spendHtml = '<div class="card"><div class="deal-title" style="margin-bottom:8px">Credit Used / Adjustments</div>';
+    for(var j=0;j<Math.min(10, st.spends.length);j++){
+      var sp = st.spends[j];
+      var sign = sp.amount >= 0 ? "-$" : "+$";
+      spendHtml += '<div class="hist-row"><span>'+esc(sp.note || "Purchase")+' <span style="color:var(--muted);font-size:12px">('+esc(sp.date)+')</span></span><b>'+sign+Math.abs(sp.amount).toFixed(2)+'</b></div>';
+    }
+    spendHtml += '</div>';
+  }
+
+  document.getElementById("app").innerHTML =
+    '<div class="card bal-card">'
+    + '<div class="bal-lbl">Available Credit Balance</div>'
+    + '<div class="bal-val">$'+st.balance.toFixed(2)+'</div>'
+    + '<div class="bal-sub">Earned: $'+st.totalEarned.toFixed(2)+' · Used: $'+st.totalSpent.toFixed(2)+'</div>'
+    + '</div>'
+
+    + '<div class="card">'
+    + '<div class="deal-head"><div class="deal-title">💊 Medicine Streak</div><div class="deal-prize">14 days = $25</div></div>'
+    + '<div style="font-size:15px"><b>'+st.medStreak+' / 14</b> days in a row</div>'
+    + '<div class="bar-bg"><div class="bar-fill" style="width:'+medPct+'%"></div></div>'
+    + '<div class="today-pill'+(st.todayMed?' ok':'')+'">'+(st.todayMed?'✓ Medicine checked off today':'Waiting on today’s medicine check-off')+'</div>'
+    + (st.medCycles ? '<div style="font-size:12px;color:var(--muted);margin-top:8px">$25 bonus earned '+st.medCycles+' time'+(st.medCycles===1?'':'s')+' so far!</div>' : '')
+    + '</div>'
+
+    + '<div class="card">'
+    + '<div class="deal-head"><div class="deal-title">📚 Homework &amp; Games Streak</div><div class="deal-prize">5 days = $16</div></div>'
+    + '<div style="font-size:14px;color:var(--muted)">30 min of homework or Judah’s Games each day doubles your pot. Hit 5 in a row to lock in $16!</div>'
+    + '<div class="steps">'+stepsHtml+'</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    + '<div class="today-pill'+(st.todayHwDone?' ok':'')+'">'+(st.todayHwDone ? '✓ Today earned!' : 'Today: not earned yet')+'</div>'
+    + '<div class="today-pill'+(st.todayGameSec>=1800?' ok':'')+'">⏱ Games today: '+gameTxt+'</div>'
+    + '</div>'
+    + (st.hwCycles ? '<div style="font-size:12px;color:var(--muted);margin-top:8px">$16 streak completed '+st.hwCycles+' time'+(st.hwCycles===1?'':'s')+' so far!</div>' : '')
+    + '</div>'
+    + spendHtml;
+}
+
+function load(){
+  JudahDeals.fetchAll().then(function(d){
+    render(JudahDeals.compute(d.deals, d.logs));
+  });
+}
+document.getElementById("refreshBtn").addEventListener("click", load);
+load();
+})();
+</script>
+</body>
+</html>

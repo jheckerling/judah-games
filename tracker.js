@@ -89,12 +89,56 @@ window.judahTrackFinish = function(score, correctCount, totalCount){
   writeArr(PENDING_KEY, pending);
 
   flushPending();
+  updateTimerPill();
 };
+
+function todaySeconds(){
+  var today = localDateStr(new Date());
+  var local = readArr(LOCAL_KEY);
+  var sec = 0;
+  for(var i=0;i<local.length;i++){
+    if(local[i] && local[i].date === today) sec += (local[i].seconds || 0);
+  }
+  if(active){
+    sec += Math.max(0, Math.round((Date.now() - active.startedAt) / 1000));
+  }
+  return sec;
+}
+
+function updateTimerPill(){
+  var el = document.getElementById("judah-timer-pill");
+  if(!el){
+    el = document.createElement("a");
+    el.id = "judah-timer-pill";
+    el.href = "./deals.html";
+    el.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:99;text-decoration:none;"
+      + "font-family:inherit;font-size:13px;font-weight:700;padding:8px 13px;border-radius:999px;"
+      + "box-shadow:0 4px 14px rgba(0,0,0,.12);border:1px solid #e7e0d4;transition:background .2s ease;";
+    document.body.appendChild(el);
+  }
+  var sec = todaySeconds();
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  var fmt = m + ":" + (s < 10 ? "0" : "") + s;
+  if(sec >= 1800){
+    el.style.background = "#e8f8ef";
+    el.style.color = "#146838";
+    el.style.borderColor = "#bfe8cf";
+    el.textContent = "✓ Today: " + fmt + " / 30m";
+  }else{
+    el.style.background = "#ffffff";
+    el.style.color = "#2b2540";
+    el.style.borderColor = "#e7e0d4";
+    el.textContent = "⏱ Today: " + fmt + " / 30m";
+  }
+}
 
 window.addEventListener("online", flushPending);
 if(document.readyState === "loading"){
-  document.addEventListener("DOMContentLoaded", flushPending);
+  document.addEventListener("DOMContentLoaded", function(){ flushPending(); updateTimerPill(); });
 }else{
   flushPending();
+  updateTimerPill();
 }
+setInterval(updateTimerPill, 1000);
 })();
